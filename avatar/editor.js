@@ -1,6 +1,8 @@
 (function () {
   const model=globalThis.AvatarModel;
-  const avatar=document.querySelector('#avatar');
+  const sprite=globalThis.SkyboundAvatarSprite;
+  const avatar=sprite.create();
+  document.querySelector('#avatar-slot').replaceWith(avatar);
   const status=document.querySelector('#status');
   const storageKey='skybound-avatar-workshop-v1';
   const fields=['hair','expression','weapon','armor','cape','hat','skinColor','hairColor','outfitColor'];
@@ -23,22 +25,13 @@
   let currentMotion='idle';
 
   function message(text,error=false){status.textContent=text;status.classList.toggle('error',error)}
-  function showExpression(target,expression){
-    target.querySelectorAll('[data-expression]').forEach(node=>node.toggleAttribute('hidden',node.dataset.expression!==expression));
-  }
   function render(){
     for(const key of fields){
       if(controls[key].type==='checkbox')controls[key].checked=state[key];
       else controls[key].value=state[key];
     }
-    avatar.querySelectorAll('[data-hair]').forEach(node=>node.toggleAttribute('hidden',node.dataset.hair!==state.hair));
-    showExpression(avatar,motionExpressions[currentMotion]||state.expression);
-    avatar.querySelectorAll('[data-weapon]').forEach(node=>node.toggleAttribute('hidden',node.dataset.weapon!==state.weapon));
-    avatar.dataset.weapon=state.weapon;
-    for(const part of ['armor','cape','hat'])document.getElementById(part+'-part').toggleAttribute('hidden',!state[part]);
-    for(const part of ['face','neck','hands'])document.getElementById(part).setAttribute('fill',state.skinColor);
-    for(const part of ['hair-back','hair-front'])document.getElementById(part).setAttribute('fill',state.hairColor);
-    for(const part of ['outfit','sleeves'])document.getElementById(part).setAttribute('fill',state.outfitColor);
+    sprite.configure(avatar,state);
+    sprite.showExpression(avatar,motionExpressions[currentMotion]||state.expression);
   }
   function download(blob,name){
     const url=URL.createObjectURL(blob);
@@ -57,7 +50,7 @@
     }
     document.querySelectorAll('[data-motion]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.motion===motion)));
     motionStatus.textContent=motionLabels[motion];
-    showExpression(avatar,motionExpressions[motion]||state.expression);
+    sprite.showExpression(avatar,motionExpressions[motion]||state.expression);
   }
   document.querySelectorAll('[data-motion]').forEach(button=>button.addEventListener('click',()=>playMotion(button.dataset.motion)));
   arm.addEventListener('animationend',event=>{
@@ -107,7 +100,7 @@
   });
   document.querySelector('#export-png').addEventListener('click',()=>{
     const copy=avatar.cloneNode(true);
-    showExpression(copy,state.expression);
+    sprite.showExpression(copy,state.expression);
     copy.querySelectorAll('[hidden]').forEach(node=>node.remove());
     copy.removeAttribute('role');copy.removeAttribute('aria-label');
     copy.setAttribute('width','512');copy.setAttribute('height','512');

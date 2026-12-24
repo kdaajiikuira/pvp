@@ -5,6 +5,7 @@
 ## 遊び方
 
 GitHub Pagesで公開するか、`index.html` をブラウザーで開いてください。開始画面で職業を選び、「AIと対戦する」を押すとゲームが始まります。
+AI対戦・オンライン対戦とも、両者の職業に対応したアバターとモーションが表示されます。
 
 - **PC**：A / D または ← / → で移動、W / ↑ / Space でジャンプ（空中でもう一度可能）、J で攻撃、K で職業スキル
 - **スマートフォン**：画面下のバーチャルパッドをタップ（ジャンプは空中でももう一度押せる）
@@ -29,7 +30,7 @@ GitHub Pagesで公開するか、`index.html` をブラウザーで開いてく�
 
 本編とは別の [Avatar Workshop](./avatar/index.html) をブラウザーで開くと、2Dパーツや色を変更して右向きのアバターをプレビューできます。剣・杖・銃を選び、待機・歩行・ジャンプ・落下・二段ジャンプ・着地・通常攻撃・スキル・被弾・戦闘不能のモーションを再生できます。モーションに応じて表情が一時的に変化し、終了後は選択した表情に戻ります。待機と歩行はループし、それ以外の再生後は元の待機または歩行に戻ります。プリセットの選択後も自由に編集できます。
 
-「この端末に保存」で現在のブラウザーに保存し、次回開いたときに復元します。JSONの書き出し・読み込みで設定を受け渡したり、待機姿勢の透過PNG（512×512）を書き出したりできます。旧形式のJSONや保存データを読み込んだ場合、武器には剣が設定されます。ブラウザーの保存データを削除すると端末内の設定は消えるため、残したいものはJSONでも保存してください。アバターやモーションは現時点ではゲーム本編には反映されません。
+「この端末に保存」で現在のブラウザーに保存し、次回開いたときに復元します。JSONの書き出し・読み込みで設定を受け渡したり、待機姿勢の透過PNG（512×512）を書き出したりできます。旧形式のJSONや保存データを読み込んだ場合、武器には剣が設定されます。ブラウザーの保存データを削除すると端末内の設定は消えるため、残したいものはJSONでも保存してください。本編では職業別プリセットを使用し、保存・編集したアバターは読み込みません。
 
 アバターのテストは `node --test tests/avatar.test.cjs` で実行できます。
 
@@ -41,17 +42,18 @@ GitHub Pagesで公開するか、`index.html` をブラウザーで開いてく�
 
 1. Cloudflareアカウントで `npx wrangler login` を実行します。
 2. `npm run deploy` でWorkerをデプロイします。
-3. ゲーム画面はCloudflare Pagesに別途公開します。`index.html`、`game/engine.js`、`online/client.js` を同じ相対パスでデプロイしてください。Gitへのpushだけでは手動デプロイのPagesは更新されません。
+3. ゲーム画面はCloudflare Pagesに別途公開します。`index.html`、`game/*.js`、`online/client.js`、本編で使用する `avatar/` 内のファイルを同じ相対パスでデプロイしてください。Gitへのpushだけでは手動デプロイのPagesは更新されません。
 4. 公開ページでは、ゲーム画面に設定済みのWorkerへ自動的に接続します。別のWorkerを使用する場合は、`online/client.js` の `serverUrl` を変更して画面を再公開してください。
 
 `skybound-duel` Pagesプロジェクトに画面を手動公開する場合：
 
 ```sh
 stage="$(mktemp -d)"
-mkdir -p "$stage/game" "$stage/online"
+mkdir -p "$stage/game" "$stage/online" "$stage/avatar"
 cp index.html "$stage/index.html"
 cp game/*.js "$stage/game/"
 cp online/client.js "$stage/online/client.js"
+cp avatar/*.js avatar/*.css avatar/index.html "$stage/avatar/"
 npx wrangler pages deploy "$stage" --project-name skybound-duel --branch main
 ```
 

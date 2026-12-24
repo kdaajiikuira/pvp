@@ -52,6 +52,7 @@ test('one-shot motions return to the selected idle or walking loop', () => {
       setAttribute: (name, value) => { attributes[name] = value; },
       toggleAttribute: (name, value) => { if (value) attributes[name] = ''; else delete attributes[name]; },
       querySelectorAll: () => [],
+      replaceWith() {},
       getBoundingClientRect() {},
     };
   }
@@ -65,6 +66,7 @@ test('one-shot motions return to the selected idle or walking loop', () => {
     button.dataset.motion = motion;
     return button;
   });
+
   const expressions = ['calm', 'smile', 'fierce', 'jump', 'fall', 'land', 'hit', 'ko'].map(name => {
     const expression = node();
     expression.dataset.expression = name;
@@ -77,7 +79,14 @@ test('one-shot motions return to the selected idle or walking loop', () => {
     querySelectorAll: selector => selector === '[data-motion]' ? motions : [],
   };
   const editorContext = vm.createContext({
-    AvatarModel: model, document, localStorage: { getItem: () => null }, console,
+    AvatarModel: model,
+    SkyboundAvatarSprite: {
+      create: () => element('#avatar'),
+      configure() {},
+      showExpression: (avatar, selected) => avatar.querySelectorAll('[data-expression]')
+        .forEach(expression => expression.toggleAttribute('hidden', expression.dataset.expression !== selected)),
+    },
+    document, localStorage: { getItem: () => null }, console,
   });
   vm.runInContext(fs.readFileSync('avatar/editor.js', 'utf8'), editorContext);
   const click = motion => motions.find(button => button.dataset.motion === motion).dispatch('click');
@@ -120,4 +129,28 @@ test('one-shot motions return to the selected idle or walking loop', () => {
   assert.deepEqual(visibleExpression(), ['ko']);
   click('idle');
   assert.deepEqual(visibleExpression(), ['calm']);
+});
+
+test('game motions observe immediate actions, hits, and persistent defeat', () => {
+  const context = vm.createContext({});
+  vm.runInContext(fs.readFileSync('avatar/game.js', 'utf8'), context);
+  const fighter = { hp: 100, jumps: 0, ground: true, attackCd: 0, skillCd: 0, vx: 0, vy: 0 };
+  const observe = context.SkyboundAvatarGame.createMotionTracker(fighter);
+  assert.equal(observe(fighter, 0).motion, 'idle');
+  fighter.ground = false; fighter.jumps = 1; fighter.vy = -5;
+  assert.equal(observe(fighter, 10).motion, 'jump');
+  fighter.jumps = 2;
+  assert.equal(observe(fighter, 20).motion, 'double-jump');
+  fighter.attackCd = 0.5;
+  const attack = observe(fighter, 30);
+  assert.equal(attack.motion, 'attack');
+  fighter.attackCd = 0;
+  observe(fighter, 40);
+  fighter.attackCd = 0.5;
+  assert.ok(observe(fighter, 50).serial > attack.serial);
+  fighter.hp = 80;
+  assert.equal(observe(fighter, 60).motion, 'hit');
+  fighter.hp = 0;
+  assert.equal(observe(fighter, 70).motion, 'ko');
+  assert.equal(observe(fighter, 10000).motion, 'ko');
 });
