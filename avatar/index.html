@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>Avatar Workshop | SKYBOUND DUEL</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="header">
+      <a class="brand" href="../index.html"><span class="brand-mark">S</span><span>SKYBOUND <b>DUEL</b></span></a>
+      <span class="dev-badge">DEVELOPMENT TOOL</span>
+    </header>
+
+    <main>
+      <div class="intro">
+        <div><p class="eyebrow">CHARACTER DESIGN LAB / 01</p><h1>Avatar <em>Workshop</em></h1>
+          <p>あなただけのファイターをデザインしよう。</p></div>
+        <span class="standalone">本編とは独立した開発ツール</span>
+      </div>
+
+      <div class="workspace">
+        <section class="viewer panel" aria-labelledby="viewer-title">
+          <div class="panel-heading"><div><p class="section-number">01 / PREVIEW</p><h2 id="viewer-title">プレビュー</h2></div><span class="live"><i></i> LIVE</span></div>
+          <div class="stage" id="stage" data-background="night">
+            <div class="stage-grid"></div>
+            <div class="stage-label"><span>AVATAR PREVIEW</span><span>SIDE VIEW / RIGHT</span></div>
+            <svg id="avatar" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="編集中のアバターの右向きプレビュー">
+              <ellipse cx="256" cy="454" rx="100" ry="13" fill="#060a13" opacity=".22"/>
+              <g id="cape-part"><path d="M205 252 Q170 262 162 300 L137 414 Q171 439 225 426 L248 284Z" fill="#485773" stroke="#202a40" stroke-width="8" stroke-linejoin="round"/><path d="M181 287 Q173 350 158 408" fill="none" stroke="#72829a" stroke-width="5" opacity=".6"/></g>
+              <path d="M206 365 L200 424 Q201 443 216 445 L240 445 Q251 443 251 431 L252 374Z" fill="#25324a" stroke="#202a40" stroke-width="8" stroke-linejoin="round"/>
+              <path d="M259 368 L258 426 Q258 443 274 445 L299 445 Q312 443 311 430 L303 365Z" fill="#303d56" stroke="#202a40" stroke-width="8" stroke-linejoin="round"/>
+              <path d="M200 425 L199 439 Q200 450 215 450 L247 450 Q255 450 255 441 L251 425Z M258 425 L257 440 Q258 450 273 450 L310 450 Q319 450 317 441 L309 425Z" fill="#1a2437" stroke="#202a40" stroke-width="7" stroke-linejoin="round"/>
+              <rect id="outfit" x="192" y="248" width="121" height="134" rx="31" fill="#d67568" stroke="#202a40" stroke-width="8"/>
+              <path d="M195 348 Q253 357 310 348 L310 366 Q253 376 195 366Z" fill="#25324a"/>
+              <rect x="273" y="348" width="23" height="21" rx="4" fill="#e9c77f" stroke="#202a40" stroke-width="5"/>
+              <g id="armor-part"><path d="M222 259 Q241 248 263 254 L285 275 L278 318 L242 326 L220 307Z" fill="#adb9c7" stroke="#202a40" stroke-width="7" stroke-linejoin="round"/><path d="M246 272 L267 278 L263 302 L247 309Z" fill="#d8e0e5" stroke="#202a40" stroke-width="5"/><path d="M255 280 V299 M248 289 H262" stroke="#d09c52" stroke-width="4" stroke-linecap="round"/></g>
+              <path d="M263 276 Q280 270 291 285 L309 316 Q315 326 307 334 Q298 341 289 330 L270 311 Q258 302 253 292 Q249 282 263 276Z" id="sleeves" fill="#d67568" stroke="#202a40" stroke-width="8" stroke-linejoin="round"/>
+              <path d="M298 322 Q307 317 315 324 Q323 331 318 340 Q314 348 305 345 Q296 342 292 333Z" id="hands" fill="#edc0a3" stroke="#202a40" stroke-width="7"/>
+              <path d="M230 221 L230 255 Q246 270 270 259 L274 224Z" id="neck" fill="#edc0a3" stroke="#202a40" stroke-width="7"/>
+              <g id="hair-back" fill="#493b45" stroke="#202a40" stroke-width="8" stroke-linejoin="round">
+                <path data-hair="short" d="M184 170 Q179 100 248 94 Q316 92 324 158 L314 213 Q297 240 264 244 L207 233 Q184 219 184 170Z"/>
+                <path data-hair="long" d="M183 169 Q178 100 248 94 Q316 92 324 158 L314 211 Q304 238 282 245 L270 300 Q227 311 185 292 Q196 267 188 230 Q181 203 183 169Z" hidden=""/>
+                <path data-hair="spiky" d="M186 174 L168 145 L190 145 L179 112 L208 124 L213 89 L237 110 L259 80 L274 108 L305 96 L301 123 L322 130 L325 165 L314 213 L263 243 L207 232Z" hidden=""/>
+              </g>
+              <path d="M192 169 Q192 108 250 105 Q310 102 319 157 L319 177 L333 190 Q337 195 329 199 L319 202 L318 217 Q311 241 276 246 Q237 250 210 228 Q192 210 192 169Z" id="face" fill="#edc0a3" stroke="#202a40" stroke-width="8" stroke-linejoin="round"/>
+              <g id="hair-front" fill="#493b45" stroke="#202a40" stroke-width="8" stroke-linejoin="round">
+                <path data-hair="short" d="M192 179 Q181 108 244 101 Q307 95 319 158 Q300 158 289 145 Q264 162 237 151 Q225 171 212 175 L211 199 Q194 198 192 179Z"/>
+                <path data-hair="long" d="M192 180 Q181 108 244 101 Q307 95 319 158 Q297 157 281 141 Q260 156 238 150 Q227 169 211 176 L210 220 Q191 211 192 180Z" hidden=""/>
+                <path data-hair="spiky" d="M192 181 L177 145 L198 150 L188 117 L213 128 L216 98 L238 117 L258 88 L273 117 L299 104 L296 133 L314 132 L319 158 Q301 158 289 145 Q265 163 237 150 Q225 170 211 176 L210 200 Q195 197 192 181Z" hidden=""/>
+              </g>
+              <g data-expression="calm" stroke="#202a40" stroke-linecap="round"><path d="M285 177 Q294 172 301 177" fill="none" stroke-width="5"/><ellipse cx="295" cy="185" rx="5" ry="6" fill="#202a40"/><path d="M306 219 Q312 222 318 218" fill="none" stroke-width="4"/></g>
+              <g data-expression="smile" stroke="#202a40" stroke-linecap="round" hidden=""><path d="M285 185 Q293 177 301 185 M303 216 Q310 224 318 216" fill="none" stroke-width="5"/></g>
+              <g data-expression="fierce" stroke="#202a40" stroke-linecap="round" hidden=""><path d="M283 173 L301 179" fill="none" stroke-width="6"/><ellipse cx="295" cy="187" rx="5" ry="6" fill="#202a40"/><path d="M306 220 L317 218" fill="none" stroke-width="4"/></g>
+              <g id="hat-part" hidden=""><path d="M186 134 L247 55 L310 134Z" fill="#493c72" stroke="#202a40" stroke-width="8" stroke-linejoin="round"/><path d="M179 136 Q248 149 322 136" fill="none" stroke="#d9b2ff" stroke-width="10" stroke-linecap="round"/><path d="M246 92 L253 104 L246 116 L239 104Z" fill="#e9c77f"/></g>
+            </svg>
+            <div class="stage-floor"></div>
+          </div>
+          <div class="viewer-controls">
+            <span>背景</span>
+            <div class="background-buttons" role="group" aria-label="プレビュー背景">
+              <button type="button" class="background-choice selected" data-background="night" aria-pressed="true" title="ナイト"><span class="swatch night"></span>ナイト</button>
+              <button type="button" class="background-choice" data-background="light" aria-pressed="false" title="ライト"><span class="swatch light"></span>ライト</button>
+              <button type="button" class="background-choice" data-background="grid" aria-pressed="false" title="透明"><span class="swatch grid"></span>透明</button>
+            </div>
+          </div>
+          <p class="viewer-note">PNGは背景なしの透過画像で書き出されます。</p>
+        </section>
+
+        <section class="editor panel" aria-labelledby="editor-title">
+          <div class="panel-heading"><div><p class="section-number">02 / CUSTOMIZE</p><h2 id="editor-title">アバターを編集</h2></div><span class="step-badge">2D PARTS</span></div>
+          <div class="editor-content">
+            <div class="field-group">
+              <div class="field-heading"><h3>プリセット</h3><span>START WITH A STYLE</span></div>
+              <div class="presets">
+                <button type="button" data-preset="knight"><span class="preset-icon knight">✦</span><b>騎士</b><small>KNIGHT</small></button>
+                <button type="button" data-preset="mage"><span class="preset-icon mage">✧</span><b>魔法使い</b><small>MAGE</small></button>
+                <button type="button" data-preset="sniper"><span class="preset-icon sniper">⌖</span><b>狙撃手</b><small>SNIPER</small></button>
+              </div>
+            </div>
+            <div class="field-group">
+              <div class="field-heading"><h3>パーツ</h3><span>MAKE IT YOURS</span></div>
+              <div class="field-grid">
+                <label>髪型<select id="hair"><option value="short">ショート</option><option value="long">ロング</option><option value="spiky">ツンツン</option></select></label>
+                <label>表情<select id="expression"><option value="calm">おだやか</option><option value="smile">えがお</option><option value="fierce">きりっと</option></select></label>
+              </div>
+              <div class="toggles">
+                <label><input id="armor" type="checkbox"><span>アーマー</span></label>
+                <label><input id="cape" type="checkbox"><span>マント</span></label>
+                <label><input id="hat" type="checkbox"><span>ぼうし</span></label>
+              </div>
+            </div>
+            <div class="field-group">
+              <div class="field-heading"><h3>カラー</h3><span>CHOOSE YOUR PALETTE</span></div>
+              <div class="color-fields">
+                <label><input id="skinColor" type="color" value="#edc0a3"><span>肌</span></label>
+                <label><input id="hairColor" type="color" value="#493b45"><span>髪</span></label>
+                <label><input id="outfitColor" type="color" value="#d67568"><span>服</span></label>
+              </div>
+            </div>
+          </div>
+          <div class="actions">
+            <div class="action-row"><button type="button" id="save" class="primary">この端末に保存</button><button type="button" id="export-png" class="primary accent">PNGを書き出す ↗</button></div>
+            <div class="action-row"><button type="button" id="export-json" class="secondary">JSONを書き出す</button><button type="button" id="import-button" class="secondary">JSONを読み込む</button><input id="import-json" type="file" accept=".json,application/json" hidden></div>
+            <p id="status" role="status" aria-live="polite">設定を変更するとプレビューに反映されます。</p>
+          </div>
+        </section>
+      </div>
+      <footer>SKYBOUND DUEL <span> / </span> AVATAR WORKSHOP <span>—</span> DESIGNED FOR EXPLORATION</footer>
+    </main>
+  </div>
+  <script src="model.js"></script>
+  <script src="editor.js"></script>
+</body>
+</html>
