@@ -1,14 +1,28 @@
 (function () {
   const model=globalThis.AvatarModel;
-  const avatar=document.querySelector('#avatar');
+  const sprite=globalThis.SkyboundAvatarSprite;
+  const avatar=sprite.create();
+  document.querySelector('#avatar-slot').replaceWith(avatar);
   const status=document.querySelector('#status');
   const storageKey='skybound-avatar-workshop-v1';
   const fields=['hair','expression','weapon','armor','cape','hat','skinColor','hairColor','outfitColor'];
   const controls=Object.fromEntries(fields.map(key=>[key,document.getElementById(key)]));
   const arm=document.querySelector('#weapon-arm');
+  const fighter=document.querySelector('#fighter');
   const motionStatus=document.querySelector('#motion-status');
+  const motionLabels={
+    idle:'待機中',walk:'歩行を再生中',jump:'ジャンプを再生中',fall:'落下を再生中',
+    'double-jump':'二段ジャンプを再生中',land:'着地を再生中',
+    attack:'通常攻撃を再生中',skill:'スキルを再生中',hit:'被弾を再生中',ko:'戦闘不能を再生中',
+  };
+  const motionExpressions={
+    jump:'jump',fall:'fall','double-jump':'fierce',land:'land',
+    attack:'fierce',skill:'fierce',hit:'hit',ko:'ko',
+  };
+  const motionClasses=Object.keys(motionLabels).filter(motion=>motion!=='idle').map(motion=>'anim-'+motion);
   let state=model.preset('knight');
   let loopMotion='idle';
+  let currentMotion='idle';
 
   function message(text,error=false){status.textContent=text;status.classList.toggle('error',error)}
   function render(){
@@ -16,14 +30,8 @@
       if(controls[key].type==='checkbox')controls[key].checked=state[key];
       else controls[key].value=state[key];
     }
-    avatar.querySelectorAll('[data-hair]').forEach(node=>node.toggleAttribute('hidden',node.dataset.hair!==state.hair));
-    avatar.querySelectorAll('[data-expression]').forEach(node=>node.toggleAttribute('hidden',node.dataset.expression!==state.expression));
-    avatar.querySelectorAll('[data-weapon]').forEach(node=>node.toggleAttribute('hidden',node.dataset.weapon!==state.weapon));
-    avatar.dataset.weapon=state.weapon;
-    for(const part of ['armor','cape','hat'])document.getElementById(part+'-part').toggleAttribute('hidden',!state[part]);
-    for(const part of ['face','neck','hands'])document.getElementById(part).setAttribute('fill',state.skinColor);
-    for(const part of ['hair-back','hair-front'])document.getElementById(part).setAttribute('fill',state.hairColor);
-    for(const part of ['outfit','sleeves'])document.getElementById(part).setAttribute('fill',state.outfitColor);
+    sprite.configure(avatar,state);
+    sprite.showExpression(avatar,motionExpressions[currentMotion]||state.expression);
   }
   function download(blob,name){
     const url=URL.createObjectURL(blob);
@@ -34,17 +42,22 @@
   }
   function playMotion(motion){
     if(motion==='idle'||motion==='walk')loopMotion=motion;
-    avatar.classList.remove('anim-walk','anim-attack','anim-skill');
+    currentMotion=motion;
+    avatar.classList.remove(...motionClasses);
     if(motion!=='idle'){
       avatar.getBoundingClientRect();
       avatar.classList.add('anim-'+motion);
     }
     document.querySelectorAll('[data-motion]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.motion===motion)));
-    motionStatus.textContent=motion==='attack'?'通常攻撃を再生中':motion==='skill'?'スキルを再生中':motion==='walk'?'歩行を再生中':'待機中';
+    motionStatus.textContent=motionLabels[motion];
+    sprite.showExpression(avatar,motionExpressions[motion]||state.expression);
   }
   document.querySelectorAll('[data-motion]').forEach(button=>button.addEventListener('click',()=>playMotion(button.dataset.motion)));
   arm.addEventListener('animationend',event=>{
     if(event.target===arm)playMotion(loopMotion);
+  });
+  fighter.addEventListener('animationend',event=>{
+    if(event.target===fighter)playMotion(loopMotion);
   });
   for(const key of fields){
     controls[key].addEventListener('input',()=>{
@@ -87,6 +100,7 @@
   });
   document.querySelector('#export-png').addEventListener('click',()=>{
     const copy=avatar.cloneNode(true);
+    sprite.showExpression(copy,state.expression);
     copy.querySelectorAll('[hidden]').forEach(node=>node.remove());
     copy.removeAttribute('role');copy.removeAttribute('aria-label');
     copy.setAttribute('width','512');copy.setAttribute('height','512');

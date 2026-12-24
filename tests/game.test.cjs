@@ -7,6 +7,7 @@ function createGame(pageUrl = 'http://localhost:8000/', fetchOverride = null) {
   const elements = new Map();
   const handlers = {};
   const frames = [];
+  const avatars = [];
   function element(id) {
     if (!elements.has(id)) {
       const listeners = {};
@@ -81,11 +82,24 @@ function createGame(pageUrl = 'http://localhost:8000/', fetchOverride = null) {
     'game/match.js',
     'game/engine.js',
     'online/client.js',
+    'avatar/game.js',
   ]) {
     vm.runInContext(fs.readFileSync(path, 'utf8'), context, { filename: path });
   }
+  const { createMotionTracker } = context.SkyboundAvatarGame;
+  context.SkyboundAvatarGame = {
+    create(host, kind, fighter) {
+      const tracker = createMotionTracker(fighter);
+      const avatar = { kind, observations: [] };
+      avatars.push(avatar);
+      return {
+        observe(f, now) { avatar.observations.push(tracker(f, now).motion); },
+        render(f, x, y, now) { tracker(f, now); },
+      };
+    },
+  };
   vm.runInContext(script, context, { filename: 'index.html' });
-  return { element, handlers, frames, sockets, requests, state: context.testGame };
+  return { element, handlers, frames, sockets, requests, avatars, state: context.testGame };
 }
 
 test('AI match runs and jumping twice is limited until landing', () => {
@@ -95,6 +109,10 @@ test('AI match runs and jumping twice is limited until landing', () => {
   const key = type => game.handlers[type]({ key: 'w', preventDefault() {} });
   key('keydown'); key('keyup'); key('keydown'); key('keyup'); key('keydown');
   assert.equal(game.state.player.jumps, 2);
+  const jumpMotions = game.avatars[0].observations.filter(motion => motion === 'jump' || motion === 'double-jump');
+  assert.equal(jumpMotions[0], 'jump');
+  assert.equal(jumpMotions.at(-1), 'double-jump');
+  assert.equal(game.avatars[0].kind, 'knight');
   assert.equal(game.element('time').textContent, 60);
 });
 
@@ -127,6 +145,7 @@ test('online room restores input relay and reports peer disconnect', async () =>
   socket.receive({ type: 'welcome', playerIndex: 0 });
   assert.equal(socket.sent[0].type, 'ready');
   socket.receive({ type: 'game_start', classes: ['knight', 'mage'] });
+  assert.deepEqual(game.avatars.map(avatar => avatar.kind), ['knight', 'mage']);
   assert.equal(game.element('pName').textContent, 'PLAYER 1');
   const key = type => game.handlers[type]({ key: 'w', preventDefault() {} });
   key('keydown'); key('keyup'); key('keydown');
@@ -135,6 +154,7 @@ test('online room restores input relay and reports peer disconnect', async () =>
   socket.receive({ type: 'input', playerIndex: 1, input: { left: false, right: false, jump: false, attack: false, skill: false } });
   socket.receive({ type: 'input', playerIndex: 1, input: { left: false, right: false, jump: true, attack: false, skill: false } });
   assert.equal(game.state.enemy.jumps, 2);
+  assert.ok(game.avatars[1].observations.includes('double-jump'));
   socket.receive({ type: 'peer_left' });
   assert.equal(game.element('resultTitle').textContent, '接続が切れました');
 });
