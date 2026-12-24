@@ -42,7 +42,7 @@ GitHub Pagesで公開するか、`index.html` をブラウザーで開いてく�
 stage="$(mktemp -d)"
 mkdir -p "$stage/game" "$stage/online"
 cp index.html "$stage/index.html"
-cp game/engine.js "$stage/game/engine.js"
+cp game/*.js "$stage/game/"
 cp online/client.js "$stage/online/client.js"
 npx wrangler pages deploy "$stage" --project-name skybound-duel --branch main
 ```

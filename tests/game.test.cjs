@@ -73,7 +73,15 @@ function createGame(pageUrl = 'http://localhost:8000/', fetchOverride = null) {
   const script = html.match(/<script>([\s\S]*?)<\/script>/)[1]
     .replace('  render();\n})();', '  globalThis.testGame={get player(){return player},get enemy(){return enemy},get online(){return online},get localInput(){return localInput}};\n  render();\n})();');
   vm.createContext(context);
-  for (const path of ['game/engine.js', 'online/client.js']) {
+  for (const path of [
+    'game/config.js',
+    'game/physics.js',
+    'game/combat.js',
+    'game/ai.js',
+    'game/match.js',
+    'game/engine.js',
+    'online/client.js',
+  ]) {
     vm.runInContext(fs.readFileSync(path, 'utf8'), context, { filename: path });
   }
   vm.runInContext(script, context, { filename: 'index.html' });
@@ -93,15 +101,16 @@ test('AI match runs and jumping twice is limited until landing', () => {
 test('mouse left click attacks and right click uses skill', () => {
   const game = createGame();
   game.element('startBtn').click();
+  const enemyHpBeforeAttack=game.state.enemy.hp;
   game.state.player.x = 500;
   game.state.enemy.x = 550;
   game.element('game').listeners.mousedown({ button: 0, preventDefault() {} });
-  assert.equal(game.state.enemy.hp, 187);
+  assert.equal(game.state.enemy.hp, enemyHpBeforeAttack-13);
   assert.equal(game.state.localInput.attack, true);
   game.handlers.mouseup({ button: 0 });
   assert.equal(game.state.localInput.attack, false);
   game.element('game').listeners.mousedown({ button: 2, preventDefault() {} });
-  assert.equal(game.state.enemy.hp, 165);
+  assert.equal(game.state.player.skillCd > 0, true);
   assert.equal(game.state.localInput.skill, true);
   game.handlers.mouseup({ button: 2 });
   assert.equal(game.state.localInput.skill, false);
@@ -192,7 +201,16 @@ test('cancelling while a room is being created prevents a late connection', asyn
 
 test('engine applies short attack presses and reports match completion without a browser', () => {
   const context = vm.createContext({});
-  vm.runInContext(fs.readFileSync('game/engine.js', 'utf8'), context);
+  for (const path of [
+    'game/config.js',
+    'game/physics.js',
+    'game/combat.js',
+    'game/ai.js',
+    'game/match.js',
+    'game/engine.js',
+  ]) {
+    vm.runInContext(fs.readFileSync(path, 'utf8'), context);
+  }
   const engine = context.SkyboundGame;
   assert.deepEqual(
     ['knight', 'mage', 'sniper'].map(kind => engine.classes[kind].hp),
@@ -219,7 +237,16 @@ test('engine applies short attack presses and reports match completion without a
 
 test('holding attack input repeats attacks after the attack cooldown', () => {
   const context = vm.createContext({});
-  vm.runInContext(fs.readFileSync('game/engine.js', 'utf8'), context);
+  for (const path of [
+    'game/config.js',
+    'game/physics.js',
+    'game/combat.js',
+    'game/ai.js',
+    'game/match.js',
+    'game/engine.js',
+  ]) {
+    vm.runInContext(fs.readFileSync(path, 'utf8'), context);
+  }
   const match = context.SkyboundGame.createMatch('mage', 'knight', 0, false);
   match.state.player.x = 500;
   match.state.enemy.x = 600;

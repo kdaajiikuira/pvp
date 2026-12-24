@@ -2,7 +2,12 @@
 
 ## 分担と依存関係
 
-- `game/engine.js`：ゲーム担当。職業、AI、移動、攻撃、HP、試合の終了条件と描画用状態を管理する。DOM、Canvas、WebSocket、Cloudflareには依存させない。
+- `game/config.js`：職業、定数、足場の共有定義。
+- `game/physics.js`：ファイター生成、移動、ジャンプ、着地、画面外復帰。
+- `game/combat.js`：攻撃、スキル、ヒット、ノックバック、弾、エフェクト。
+- `game/ai.js`：AIの移動・攻撃判断。
+- `game/match.js`：試合状態、入力、更新、終了判定。
+- `game/engine.js`：上記モジュールを既存の `SkyboundGame` 公開APIへ統合する入口。DOM、Canvas、WebSocket、Cloudflareには依存させない。
 - `online/client.js` と `worker/index.js`：オンライン担当。接続先、部屋、通信、切断を管理する。攻撃やHPを計算しない。
 - `index.html`：共通の画面・描画・キーボード/タッチ入力と、ゲーム・オンラインをつなぐ部分。共有ファイルの変更や境界の変更は両担当で調整する。
 - `tests/game.test.cjs`：境界を含む回帰テスト。`README.md`：利用・公開手順。
