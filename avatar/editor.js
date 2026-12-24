@@ -3,8 +3,10 @@
   const avatar=document.querySelector('#avatar');
   const status=document.querySelector('#status');
   const storageKey='skybound-avatar-workshop-v1';
-  const fields=['hair','expression','armor','cape','hat','skinColor','hairColor','outfitColor'];
+  const fields=['hair','expression','weapon','armor','cape','hat','skinColor','hairColor','outfitColor'];
   const controls=Object.fromEntries(fields.map(key=>[key,document.getElementById(key)]));
+  const arm=document.querySelector('#weapon-arm');
+  const motionStatus=document.querySelector('#motion-status');
   let state=model.preset('knight');
 
   function message(text,error=false){status.textContent=text;status.classList.toggle('error',error)}
@@ -15,6 +17,8 @@
     }
     avatar.querySelectorAll('[data-hair]').forEach(node=>node.toggleAttribute('hidden',node.dataset.hair!==state.hair));
     avatar.querySelectorAll('[data-expression]').forEach(node=>node.toggleAttribute('hidden',node.dataset.expression!==state.expression));
+    avatar.querySelectorAll('[data-weapon]').forEach(node=>node.toggleAttribute('hidden',node.dataset.weapon!==state.weapon));
+    avatar.dataset.weapon=state.weapon;
     for(const part of ['armor','cape','hat'])document.getElementById(part+'-part').toggleAttribute('hidden',!state[part]);
     for(const part of ['face','neck','hands'])document.getElementById(part).setAttribute('fill',state.skinColor);
     for(const part of ['hair-back','hair-front'])document.getElementById(part).setAttribute('fill',state.hairColor);
@@ -27,13 +31,28 @@
     document.body.append(link);link.click();link.remove();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
+  function playMotion(motion){
+    avatar.classList.remove('anim-attack','anim-skill');
+    if(motion!=='idle'){
+      avatar.getBoundingClientRect();
+      avatar.classList.add('anim-'+motion);
+    }
+    document.querySelectorAll('[data-motion]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.motion===motion)));
+    motionStatus.textContent=motion==='attack'?'通常攻撃を再生中':motion==='skill'?'スキルを再生中':'待機中';
+  }
+  document.querySelectorAll('[data-motion]').forEach(button=>button.addEventListener('click',()=>playMotion(button.dataset.motion)));
+  arm.addEventListener('animationend',event=>{
+    if(event.target===arm)playMotion('idle');
+  });
   for(const key of fields){
     controls[key].addEventListener('input',()=>{
+      if(key==='weapon')playMotion('idle');
       state[key]=controls[key].type==='checkbox'?controls[key].checked:controls[key].value;
       render();message('編集中です。「この端末に保存」で保存できます。');
     });
   }
   document.querySelectorAll('[data-preset]').forEach(button=>button.addEventListener('click',()=>{
+    playMotion('idle');
     state=model.preset(button.dataset.preset);
     render();message('プリセットを適用しました。');
   }));
@@ -59,6 +78,7 @@
     try{
       if(file.size>65536)throw new Error('ファイルが大きすぎます。');
       state=model.validate(JSON.parse(await file.text()));
+      playMotion('idle');
       render();message('JSONを読み込みました。保存するには「この端末に保存」を押してください。');
     }catch(error){console.error('JSONの読み込みに失敗しました:',error);message('JSONを読み込めませんでした。対応するアバターファイルを選んでください。',true)}
     finally{input.value=''}

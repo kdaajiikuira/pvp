@@ -37,8 +37,19 @@
               <path d="M195 348 Q253 357 310 348 L310 366 Q253 376 195 366Z" fill="#25324a"/>
               <rect x="273" y="348" width="23" height="21" rx="4" fill="#e9c77f" stroke="#202a40" stroke-width="5"/>
               <g id="armor-part"><path d="M222 259 Q241 248 263 254 L285 275 L278 318 L242 326 L220 307Z" fill="#adb9c7" stroke="#202a40" stroke-width="7" stroke-linejoin="round"/><path d="M246 272 L267 278 L263 302 L247 309Z" fill="#d8e0e5" stroke="#202a40" stroke-width="5"/><path d="M255 280 V299 M248 289 H262" stroke="#d09c52" stroke-width="4" stroke-linecap="round"/></g>
-              <path d="M263 276 Q280 270 291 285 L309 316 Q315 326 307 334 Q298 341 289 330 L270 311 Q258 302 253 292 Q249 282 263 276Z" id="sleeves" fill="#d67568" stroke="#202a40" stroke-width="8" stroke-linejoin="round"/>
-              <path d="M298 322 Q307 317 315 324 Q323 331 318 340 Q314 348 305 345 Q296 342 292 333Z" id="hands" fill="#edc0a3" stroke="#202a40" stroke-width="7"/>
+              <g id="weapon-arm">
+                <path d="M263 276 Q280 270 291 285 L309 316 Q315 326 307 334 Q298 341 289 330 L270 311 Q258 302 253 292 Q249 282 263 276Z" id="sleeves" fill="#d67568" stroke="#202a40" stroke-width="8" stroke-linejoin="round"/>
+                <g data-weapon="sword" stroke="#202a40" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+                  <path d="M310 324 L361 218 L381 195 L378 225 L326 332Z" fill="#dce8f1"/><path d="M324 309 L365 227" fill="none" stroke="#fff" stroke-width="3"/><path d="M296 307 L330 324 M306 321 L293 347" fill="none" stroke="#e9c77f" stroke-width="9"/><circle cx="291" cy="350" r="6" fill="#e9c77f"/>
+                </g>
+                <g data-weapon="staff" stroke="#202a40" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" hidden="">
+                  <path d="M291 357 L365 215" fill="none" stroke="#684b54" stroke-width="14"/><path d="M348 220 Q348 201 366 191 Q384 202 379 219 Q366 229 348 220Z" fill="#b995ed"/><circle cx="364" cy="209" r="6" fill="#f3dcff" stroke="none"/>
+                </g>
+                <g data-weapon="gun" stroke="#202a40" stroke-width="6" stroke-linejoin="round" hidden="">
+                  <path d="M296 302 L392 302 L392 319 L343 319 L336 341 L320 341 L318 319 L296 319Z" fill="#405769"/><path d="M379 298 H407 V311 H392" fill="#6ba6ba"/><path d="M330 300 V291 H346 V300" fill="none" stroke="#bce9f1"/>
+                </g>
+                <path d="M298 322 Q307 317 315 324 Q323 331 318 340 Q314 348 305 345 Q296 342 292 333Z" id="hands" fill="#edc0a3" stroke="#202a40" stroke-width="7"/>
+              </g>
               <path d="M230 221 L230 255 Q246 270 270 259 L274 224Z" id="neck" fill="#edc0a3" stroke="#202a40" stroke-width="7"/>
               <g id="hair-back" fill="#493b45" stroke="#202a40" stroke-width="8" stroke-linejoin="round">
                 <path data-hair="short" d="M184 170 Q179 100 248 94 Q316 92 324 158 L314 213 Q297 240 264 244 L207 233 Q184 219 184 170Z"/>
@@ -55,6 +66,12 @@
               <g data-expression="smile" stroke="#202a40" stroke-linecap="round" hidden=""><path d="M285 185 Q293 177 301 185 M303 216 Q310 224 318 216" fill="none" stroke-width="5"/></g>
               <g data-expression="fierce" stroke="#202a40" stroke-linecap="round" hidden=""><path d="M283 173 L301 179" fill="none" stroke-width="6"/><ellipse cx="295" cy="187" rx="5" ry="6" fill="#202a40"/><path d="M306 220 L317 218" fill="none" stroke-width="4"/></g>
               <g id="hat-part" hidden=""><path d="M186 134 L247 55 L310 134Z" fill="#493c72" stroke="#202a40" stroke-width="8" stroke-linejoin="round"/><path d="M179 136 Q248 149 322 136" fill="none" stroke="#d9b2ff" stroke-width="10" stroke-linecap="round"/><path d="M246 92 L253 104 L246 116 L239 104Z" fill="#e9c77f"/></g>
+              <g class="attack-effect" data-weapon="sword" opacity="0"><path d="M345 169 Q441 225 395 332" fill="none" stroke="#fff0ad" stroke-width="13" stroke-linecap="round"/><path d="M367 178 Q432 230 405 300" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>
+              <g class="attack-effect" data-weapon="staff" opacity="0" hidden=""><circle cx="400" cy="205" r="18" fill="#d49aff" stroke="#f0d7ff" stroke-width="5"/><path d="M377 205 H355" stroke="#d49aff" stroke-width="5"/></g>
+              <g class="attack-effect" data-weapon="gun" opacity="0" hidden=""><path d="M405 304 L434 292 L425 307 L444 312 L420 317 L430 330 L405 318Z" fill="#ffe9a4"/><path d="M440 311 H482" stroke="#d9faff" stroke-width="4" stroke-linecap="round"/></g>
+              <g class="skill-effect" data-weapon="sword" opacity="0"><path d="M318 359 Q456 302 394 151" fill="none" stroke="#ffe59a" stroke-width="22" stroke-linecap="round"/><path d="M340 352 Q435 300 397 183" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>
+              <g class="skill-effect" data-weapon="staff" opacity="0" hidden=""><circle cx="407" cy="206" r="42" fill="#b478e8" fill-opacity=".72" stroke="#f0d7ff" stroke-width="6"/><path d="M407 169 V243 M370 206 H444 M381 180 L433 232 M433 180 L381 232" stroke="#f8e6ff" stroke-width="4" stroke-linecap="round"/></g>
+              <g class="skill-effect" data-weapon="gun" opacity="0" hidden=""><path d="M399 298 L505 303 L505 320 L399 318Z" fill="#a2edff"/><path d="M406 308 H506" stroke="#fff" stroke-width="6"/><path d="M419 287 L438 279 M423 329 L442 337" stroke="#a2edff" stroke-width="5" stroke-linecap="round"/></g>
             </svg>
             <div class="stage-floor"></div>
           </div>
@@ -66,7 +83,16 @@
               <button type="button" class="background-choice" data-background="grid" aria-pressed="false" title="透明"><span class="swatch grid"></span>透明</button>
             </div>
           </div>
-          <p class="viewer-note">PNGは背景なしの透過画像で書き出されます。</p>
+          <div class="motion-controls">
+            <div class="field-heading"><h3>モーション</h3><span>ANIMATION PREVIEW</span></div>
+            <div class="motion-buttons" role="group" aria-label="モーション再生">
+              <button type="button" data-motion="idle" aria-pressed="true">待機</button>
+              <button type="button" data-motion="attack" aria-pressed="false">▶ 通常攻撃</button>
+              <button type="button" data-motion="skill" aria-pressed="false">✦ スキル</button>
+            </div>
+            <p id="motion-status" aria-live="polite">待機中</p>
+          </div>
+          <p class="viewer-note">PNGは待機姿勢の透過画像で書き出されます。</p>
         </section>
 
         <section class="editor panel" aria-labelledby="editor-title">
@@ -85,6 +111,7 @@
               <div class="field-grid">
                 <label>髪型<select id="hair"><option value="short">ショート</option><option value="long">ロング</option><option value="spiky">ツンツン</option></select></label>
                 <label>表情<select id="expression"><option value="calm">おだやか</option><option value="smile">えがお</option><option value="fierce">きりっと</option></select></label>
+                <label>武器<select id="weapon"><option value="sword">剣</option><option value="staff">杖</option><option value="gun">銃</option></select></label>
               </div>
               <div class="toggles">
                 <label><input id="armor" type="checkbox"><span>アーマー</span></label>
