@@ -47,6 +47,7 @@
       <button class="primary" id="startBtn">AIと対戦する</button>
       <div class="online-box">
         <h2>オンライン対戦</h2>
+        <button class="primary" id="randomMatchBtn" style="width:100%;margin-bottom:8px">ランダムマッチング</button>
         <div class="online-actions">
           <button class="secondary" id="createRoomBtn">部屋を作る</button>
           <input class="room-code" id="roomCodeInput" maxlength="8" placeholder="部屋コード" aria-label="部屋コード">
@@ -77,12 +78,13 @@
   document.querySelector('#startBtn').addEventListener('click',()=>startGame());
   document.querySelector('#createRoomBtn').addEventListener('click',()=>connectOnline(true));
   document.querySelector('#joinRoomBtn').addEventListener('click',()=>connectOnline(false));
+  document.querySelector('#randomMatchBtn').addEventListener('click',()=>connectRandomMatch());
   document.querySelector('#cancelOnlineBtn').addEventListener('click',()=>leaveOnline());
   document.querySelector('#rematchBtn').addEventListener('click',()=>online?leaveOnline():startGame());
   document.querySelector('#menuBtn').addEventListener('click',()=>{if(online)leaveOnline();ui.result.classList.add('hidden');ui.start.classList.remove('hidden')});
   function setOnlineControls(connected){
     document.querySelectorAll('.class-choice').forEach(b=>b.disabled=connected);
-    for(const id of ['startBtn','createRoomBtn','joinRoomBtn','roomCodeInput'])document.querySelector('#'+id).disabled=connected;
+    for(const id of ['startBtn','randomMatchBtn','createRoomBtn','joinRoomBtn','roomCodeInput'])document.querySelector('#'+id).disabled=connected;
     document.querySelector('#cancelOnlineBtn').classList.toggle('hidden',!connected);
   }
   function socketSend(message){return online?online.client.send(message):false}
@@ -104,6 +106,23 @@
       onFailure(error){if(online===session){online=null;setOnlineControls(false);ui.onlineStatus.textContent='接続に失敗しました：'+error.message}}
     });
     session.client.connect(create,code);
+  }
+  function connectRandomMatch(){
+    if(online)return;
+    const session={code:null,playerIndex:null,phase:'connecting',client:null};
+    online=session;setOnlineControls(true);
+    session.client=SkyboundOnline.createClient(serverUrl,{
+      onCode(value){if(online===session){session.code=value;document.querySelector('#roomCodeInput').value=value}},
+      onStatus(message){if(online===session)ui.onlineStatus.textContent=message},
+      onMessage(message){if(online===session)handleOnlineMessage(message)},
+      onClose(){
+        if(online!==session)return;
+        if(session.phase==='playing'||session.phase==='finishing')showDisconnectResult();
+        else if(session.phase!=='finished'){online=null;setOnlineControls(false);ui.onlineStatus.textContent='接続が切れました。もう一度ランダムマッチングを試してください。'}
+      },
+      onFailure(error){if(online===session){online=null;setOnlineControls(false);ui.onlineStatus.textContent='接続に失敗しました：'+error.message}}
+    });
+    session.client.connectRandom();
   }
   function handleOnlineMessage(message){
     if(message.type==='welcome'){

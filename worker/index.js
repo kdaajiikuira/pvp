@@ -50,6 +50,14 @@ export default {
       return jsonResponse({ error: "Could not create a room. Try again." }, 503);
     }
 
+    if (
+      url.pathname === "/ws/matchmaking"
+      && request.headers.get("Upgrade")?.toLowerCase() === "websocket"
+    ) {
+      const queue = env.MATCHMAKING_QUEUE.get(env.MATCHMAKING_QUEUE.idFromName("global"));
+      return queue.fetch(request);
+    }
+
     const match = url.pathname.match(/^\/ws\/([A-Z2-9]{8})$/);
     if (match && request.headers.get("Upgrade")?.toLowerCase() === "websocket") {
       const room = env.GAME_ROOMS.get(env.GAME_ROOMS.idFromName(match[1]));
@@ -59,6 +67,61 @@ export default {
     return jsonResponse({ error: "Not found" }, 404);
   },
 };
+
+export class MatchmakingQueue extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.env = env;
+  }
+
+  async fetch(request) {
+    const sockets = this.ctx.getWebSockets();
+    if (sockets.length >= 2) {
+      return new Response("Matchmaking is busy", { status: 503 });
+    }
+
+    const pair = new WebSocketPair();
+    const [client, server] = Object.values(pair);
+    this.ctx.acceptWebSocket(server);
+    server.send(JSON.stringify({ type: "queue", waiting: sockets.length + 1 }));
+
+    const waitingSockets = this.ctx.getWebSockets();
+    if (waitingSockets.length === 2) {
+      let code = null;
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        code = newRoomCode();
+        const room = this.env.GAME_ROOMS.get(this.env.GAME_ROOMS.idFromName(code));
+        const response = await room.fetch("https://room.internal/claim", {
+          method: "POST",
+        });
+        if (response.status === 201) break;
+        code = null;
+      }
+
+      if (code) {
+        for (const socket of waitingSockets) {
+          socket.send(JSON.stringify({ type: "matched", code }));
+          socket.close(1000, "Match found");
+        }
+      } else {
+        for (const socket of waitingSockets) {
+          socket.send(JSON.stringify({
+            type: "error",
+            message: "部屋を作成できませんでした。",
+          }));
+        }
+      }
+    }
+
+    return new Response(null, { status: 101, webSocket: client });
+  }
+
+  webSocketClose() {}
+
+  webSocketError(socket) {
+    socket.close(1011, "WebSocket error");
+  }
+}
 
 export class GameRoom extends DurableObject {
   async fetch(request) {

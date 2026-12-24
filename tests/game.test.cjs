@@ -141,6 +141,25 @@ test('published game creates rooms on the deployed Worker', async () => {
   assert.equal(game.element('roomCodeInput').value, 'ABCDEFGH');
 });
 
+test('random matchmaking moves from the queue to a private room', () => {
+  const game = createGame('https://skybound-duel.pages.dev/');
+  game.element('randomMatchBtn').click();
+
+  const queueSocket = game.sockets[0];
+  assert.equal(queueSocket.url, 'wss://skybound-duel-online.pitagoramin-shizuoka.workers.dev/ws/matchmaking');
+  queueSocket.receive({ type: 'queue', waiting: 1 });
+  assert.equal(game.element('onlineStatus').textContent, 'ランダム対戦相手を探しています…');
+
+  queueSocket.receive({ type: 'matched', code: 'ABCDEFGH' });
+  const roomSocket = game.sockets[1];
+  assert.equal(roomSocket.url, 'wss://skybound-duel-online.pitagoramin-shizuoka.workers.dev/ws/ABCDEFGH');
+
+  roomSocket.receive({ type: 'welcome', playerIndex: 0 });
+  assert.equal(roomSocket.sent[0].type, 'ready');
+  roomSocket.receive({ type: 'game_start', classes: ['knight', 'mage'] });
+  assert.equal(game.element('pName').textContent, 'PLAYER 1');
+});
+
 test('cancelling while a room is being created prevents a late connection', async () => {
   let resolveRequest;
   const game = createGame('http://localhost:8000/', () => new Promise(resolve => { resolveRequest = resolve; }));

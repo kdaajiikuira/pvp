@@ -7,6 +7,21 @@
   function createClient(baseUrl,callbacks){
     const base=new URL(baseUrl);
     let socket=null,closed=false;
+    async function connectRoom(code){
+      callbacks.onCode(code);
+      callbacks.onStatus('部屋 '+code+' に接続しています…');
+      const socketUrl=new URL('/ws/'+code,base.origin);
+      socketUrl.protocol=base.protocol==='https:'?'wss:':'ws:';
+      const roomSocket=new WebSocket(socketUrl);
+      socket=roomSocket;
+      roomSocket.addEventListener('message',event=>{
+        let message;
+        try{message=JSON.parse(event.data)}catch{callbacks.onStatus('サーバーから不正な応答を受信しました。');return}
+        if(!closed&&socket===roomSocket)callbacks.onMessage(message);
+      });
+      roomSocket.addEventListener('error',()=>{if(!closed&&socket===roomSocket)callbacks.onStatus('接続に失敗しました。部屋コードと通信環境を確認してください。')});
+      roomSocket.addEventListener('close',()=>{if(!closed&&socket===roomSocket)callbacks.onClose()});
+    }
     async function connect(create,code){
       try{
         if(create){
@@ -18,25 +33,43 @@
           code=result.code;
         }
         if(closed)return;
-        callbacks.onCode(code);
-        callbacks.onStatus('部屋 '+code+' に接続しています…');
-        const socketUrl=new URL('/ws/'+code,base.origin);
+        await connectRoom(code);
+      }catch(error){
+        if(!closed)callbacks.onFailure(error);
+      }
+    }
+    async function connectRandom(){
+      try{
+        callbacks.onStatus('ランダム対戦相手を探しています…');
+        const socketUrl=new URL('/ws/matchmaking',base.origin);
         socketUrl.protocol=base.protocol==='https:'?'wss:':'ws:';
-        socket=new WebSocket(socketUrl);
-        socket.addEventListener('message',event=>{
+        const queueSocket=new WebSocket(socketUrl);
+        socket=queueSocket;
+        queueSocket.addEventListener('message',async event=>{
           let message;
           try{message=JSON.parse(event.data)}catch{callbacks.onStatus('サーバーから不正な応答を受信しました。');return}
-          if(!closed)callbacks.onMessage(message);
+          if(closed||socket!==queueSocket)return;
+          if(message.type==='matched'&&/^[A-Z2-9]{8}$/.test(message.code)){
+            socket=null;
+            queueSocket.close();
+            await connectRoom(message.code);
+          }else if(message.type==='error'){
+            callbacks.onStatus(message.message||'ランダムマッチングに失敗しました。');
+          }
         });
-        socket.addEventListener('error',()=>{if(!closed)callbacks.onStatus('接続に失敗しました。部屋コードと通信環境を確認してください。')});
-        socket.addEventListener('close',()=>{if(!closed)callbacks.onClose()});
+        queueSocket.addEventListener('error',()=>{
+          if(!closed&&socket===queueSocket)callbacks.onStatus('ランダムマッチングに接続できませんでした。');
+        });
+        queueSocket.addEventListener('close',()=>{
+          if(!closed&&socket===queueSocket)callbacks.onClose();
+        });
       }catch(error){
         if(!closed)callbacks.onFailure(error);
       }
     }
     function send(message){if(!socket||socket.readyState!==WebSocket.OPEN)return false;socket.send(JSON.stringify(message));return true}
     function close(){closed=true;socket?.close()}
-    return {connect,send,close};
+    return {connect,connectRandom,send,close};
   }
   root.SkyboundOnline={serverUrl,createClient};
 })(globalThis);
