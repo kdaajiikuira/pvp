@@ -8,6 +8,7 @@
   const arm=document.querySelector('#weapon-arm');
   const motionStatus=document.querySelector('#motion-status');
   let state=model.preset('knight');
+  let loopMotion='idle';
 
   function message(text,error=false){status.textContent=text;status.classList.toggle('error',error)}
   function render(){
@@ -32,17 +33,18 @@
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   function playMotion(motion){
-    avatar.classList.remove('anim-attack','anim-skill');
+    if(motion==='idle'||motion==='walk')loopMotion=motion;
+    avatar.classList.remove('anim-walk','anim-attack','anim-skill');
     if(motion!=='idle'){
       avatar.getBoundingClientRect();
       avatar.classList.add('anim-'+motion);
     }
     document.querySelectorAll('[data-motion]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.motion===motion)));
-    motionStatus.textContent=motion==='attack'?'通常攻撃を再生中':motion==='skill'?'スキルを再生中':'待機中';
+    motionStatus.textContent=motion==='attack'?'通常攻撃を再生中':motion==='skill'?'スキルを再生中':motion==='walk'?'歩行を再生中':'待機中';
   }
   document.querySelectorAll('[data-motion]').forEach(button=>button.addEventListener('click',()=>playMotion(button.dataset.motion)));
   arm.addEventListener('animationend',event=>{
-    if(event.target===arm)playMotion('idle');
+    if(event.target===arm)playMotion(loopMotion);
   });
   for(const key of fields){
     controls[key].addEventListener('input',()=>{

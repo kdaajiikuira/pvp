@@ -29,10 +29,16 @@
             <div class="stage-label"><span>AVATAR PREVIEW</span><span>SIDE VIEW / RIGHT</span></div>
             <svg id="avatar" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="編集中のアバターの右向きプレビュー">
               <ellipse cx="256" cy="454" rx="100" ry="13" fill="#060a13" opacity=".22"/>
+              <g id="fighter">
               <g id="cape-part"><path d="M205 252 Q170 262 162 300 L137 414 Q171 439 225 426 L248 284Z" fill="#485773" stroke="#202a40" stroke-width="8" stroke-linejoin="round"/><path d="M181 287 Q173 350 158 408" fill="none" stroke="#72829a" stroke-width="5" opacity=".6"/></g>
-              <path d="M206 365 L200 424 Q201 443 216 445 L240 445 Q251 443 251 431 L252 374Z" fill="#25324a" stroke="#202a40" stroke-width="8" stroke-linejoin="round"/>
-              <path d="M259 368 L258 426 Q258 443 274 445 L299 445 Q312 443 311 430 L303 365Z" fill="#303d56" stroke="#202a40" stroke-width="8" stroke-linejoin="round"/>
-              <path d="M200 425 L199 439 Q200 450 215 450 L247 450 Q255 450 255 441 L251 425Z M258 425 L257 440 Q258 450 273 450 L310 450 Q319 450 317 441 L309 425Z" fill="#1a2437" stroke="#202a40" stroke-width="7" stroke-linejoin="round"/>
+              <g id="leg-back">
+                <path d="M206 365 L200 424 Q201 443 216 445 L240 445 Q251 443 251 431 L252 374Z" fill="#25324a" stroke="#202a40" stroke-width="8" stroke-linejoin="round"/>
+                <path d="M200 425 L199 439 Q200 450 215 450 L247 450 Q255 450 255 441 L251 425Z" fill="#1a2437" stroke="#202a40" stroke-width="7" stroke-linejoin="round"/>
+              </g>
+              <g id="leg-front">
+                <path d="M259 368 L258 426 Q258 443 274 445 L299 445 Q312 443 311 430 L303 365Z" fill="#303d56" stroke="#202a40" stroke-width="8" stroke-linejoin="round"/>
+                <path d="M258 425 L257 440 Q258 450 273 450 L310 450 Q319 450 317 441 L309 425Z" fill="#1a2437" stroke="#202a40" stroke-width="7" stroke-linejoin="round"/>
+              </g>
               <rect id="outfit" x="192" y="248" width="121" height="134" rx="31" fill="#d67568" stroke="#202a40" stroke-width="8"/>
               <path d="M195 348 Q253 357 310 348 L310 366 Q253 376 195 366Z" fill="#25324a"/>
               <rect x="273" y="348" width="23" height="21" rx="4" fill="#e9c77f" stroke="#202a40" stroke-width="5"/>
@@ -72,6 +78,7 @@
               <g class="skill-effect" data-weapon="sword" opacity="0"><path d="M318 359 Q456 302 394 151" fill="none" stroke="#ffe59a" stroke-width="22" stroke-linecap="round"/><path d="M340 352 Q435 300 397 183" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>
               <g class="skill-effect" data-weapon="staff" opacity="0" hidden=""><circle cx="407" cy="206" r="42" fill="#b478e8" fill-opacity=".72" stroke="#f0d7ff" stroke-width="6"/><path d="M407 169 V243 M370 206 H444 M381 180 L433 232 M433 180 L381 232" stroke="#f8e6ff" stroke-width="4" stroke-linecap="round"/></g>
               <g class="skill-effect" data-weapon="gun" opacity="0" hidden=""><path d="M399 298 L505 303 L505 320 L399 318Z" fill="#a2edff"/><path d="M406 308 H506" stroke="#fff" stroke-width="6"/><path d="M419 287 L438 279 M423 329 L442 337" stroke="#a2edff" stroke-width="5" stroke-linecap="round"/></g>
+              </g>
             </svg>
             <div class="stage-floor"></div>
           </div>
@@ -87,6 +94,7 @@
             <div class="field-heading"><h3>モーション</h3><span>ANIMATION PREVIEW</span></div>
             <div class="motion-buttons" role="group" aria-label="モーション再生">
               <button type="button" data-motion="idle" aria-pressed="true">待機</button>
+              <button type="button" data-motion="walk" aria-pressed="false">▶ 歩行</button>
               <button type="button" data-motion="attack" aria-pressed="false">▶ 通常攻撃</button>
               <button type="button" data-motion="skill" aria-pressed="false">✦ スキル</button>
             </div>
