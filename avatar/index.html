@@ -71,6 +71,11 @@
               <g data-expression="calm" stroke="#202a40" stroke-linecap="round"><path d="M285 177 Q294 172 301 177" fill="none" stroke-width="5"/><ellipse cx="295" cy="185" rx="5" ry="6" fill="#202a40"/><path d="M306 219 Q312 222 318 218" fill="none" stroke-width="4"/></g>
               <g data-expression="smile" stroke="#202a40" stroke-linecap="round" hidden=""><path d="M285 185 Q293 177 301 185 M303 216 Q310 224 318 216" fill="none" stroke-width="5"/></g>
               <g data-expression="fierce" stroke="#202a40" stroke-linecap="round" hidden=""><path d="M283 173 L301 179" fill="none" stroke-width="6"/><ellipse cx="295" cy="187" rx="5" ry="6" fill="#202a40"/><path d="M306 220 L317 218" fill="none" stroke-width="4"/></g>
+              <g data-expression="jump" stroke="#202a40" stroke-linecap="round" hidden=""><path d="M284 176 Q292 171 301 175" fill="none" stroke-width="5"/><ellipse cx="295" cy="186" rx="5" ry="7" fill="#202a40"/><ellipse cx="312" cy="220" rx="4" ry="5" fill="#8c4c51" stroke-width="3"/></g>
+              <g data-expression="fall" stroke="#202a40" stroke-linecap="round" hidden=""><path d="M284 173 Q293 167 301 172" fill="none" stroke-width="5"/><ellipse cx="295" cy="185" rx="6" ry="8" fill="#202a40"/><ellipse cx="312" cy="220" rx="5" ry="7" fill="#8c4c51" stroke-width="3"/></g>
+              <g data-expression="land" stroke="#202a40" stroke-linecap="round" hidden=""><path d="M285 183 Q293 188 301 183 M306 220 Q312 217 318 220" fill="none" stroke-width="5"/></g>
+              <g data-expression="hit" stroke="#202a40" stroke-linecap="round" hidden=""><path d="M286 179 L300 191 M300 179 L286 191 M305 223 Q312 216 319 223" fill="none" stroke-width="5"/></g>
+              <g data-expression="ko" stroke="#202a40" stroke-linecap="round" hidden=""><path d="M286 179 L300 191 M300 179 L286 191 M304 220 Q308 216 312 220 Q316 224 320 220" fill="none" stroke-width="5"/></g>
               <g id="hat-part" hidden=""><path d="M186 134 L247 55 L310 134Z" fill="#493c72" stroke="#202a40" stroke-width="8" stroke-linejoin="round"/><path d="M179 136 Q248 149 322 136" fill="none" stroke="#d9b2ff" stroke-width="10" stroke-linecap="round"/><path d="M246 92 L253 104 L246 116 L239 104Z" fill="#e9c77f"/></g>
               <g class="attack-effect" data-weapon="sword" opacity="0"><path d="M345 169 Q441 225 395 332" fill="none" stroke="#fff0ad" stroke-width="13" stroke-linecap="round"/><path d="M367 178 Q432 230 405 300" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>
               <g class="attack-effect" data-weapon="staff" opacity="0" hidden=""><circle cx="400" cy="205" r="18" fill="#d49aff" stroke="#f0d7ff" stroke-width="5"/><path d="M377 205 H355" stroke="#d49aff" stroke-width="5"/></g>
@@ -95,8 +100,14 @@
             <div class="motion-buttons" role="group" aria-label="モーション再生">
               <button type="button" data-motion="idle" aria-pressed="true">待機</button>
               <button type="button" data-motion="walk" aria-pressed="false">▶ 歩行</button>
+              <button type="button" data-motion="jump" aria-pressed="false">▶ ジャンプ</button>
+              <button type="button" data-motion="fall" aria-pressed="false">▶ 落下</button>
+              <button type="button" data-motion="double-jump" aria-pressed="false">▶ 二段ジャンプ</button>
+              <button type="button" data-motion="land" aria-pressed="false">▶ 着地</button>
               <button type="button" data-motion="attack" aria-pressed="false">▶ 通常攻撃</button>
               <button type="button" data-motion="skill" aria-pressed="false">✦ スキル</button>
+              <button type="button" data-motion="hit" aria-pressed="false">▶ 被弾</button>
+              <button type="button" data-motion="ko" aria-pressed="false">▶ 戦闘不能</button>
             </div>
             <p id="motion-status" aria-live="polite">待機中</p>
           </div>

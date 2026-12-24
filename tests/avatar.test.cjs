@@ -50,7 +50,7 @@ test('one-shot motions return to the selected idle or walking loop', () => {
       addEventListener: (type, callback) => { listeners[type] = callback; },
       dispatch: (type, event = {}) => listeners[type](event),
       setAttribute: (name, value) => { attributes[name] = value; },
-      toggleAttribute() {},
+      toggleAttribute: (name, value) => { if (value) attributes[name] = ''; else delete attributes[name]; },
       querySelectorAll: () => [],
       getBoundingClientRect() {},
     };
@@ -60,11 +60,17 @@ test('one-shot motions return to the selected idle or walking loop', () => {
     if (!elements.has(selector)) elements.set(selector, node());
     return elements.get(selector);
   }
-  const motions = ['idle', 'walk', 'attack', 'skill'].map(motion => {
+  const motions = ['idle', 'walk', 'jump', 'fall', 'double-jump', 'land', 'attack', 'skill', 'hit', 'ko'].map(motion => {
     const button = node();
     button.dataset.motion = motion;
     return button;
   });
+  const expressions = ['calm', 'smile', 'fierce', 'jump', 'fall', 'land', 'hit', 'ko'].map(name => {
+    const expression = node();
+    expression.dataset.expression = name;
+    return expression;
+  });
+  element('#avatar').querySelectorAll = selector => selector === '[data-expression]' ? expressions : [];
   const document = {
     querySelector: element,
     getElementById: id => element('#' + id),
@@ -75,21 +81,43 @@ test('one-shot motions return to the selected idle or walking loop', () => {
   });
   vm.runInContext(fs.readFileSync('avatar/editor.js', 'utf8'), editorContext);
   const click = motion => motions.find(button => button.dataset.motion === motion).dispatch('click');
-  const finish = () => element('#weapon-arm').dispatch('animationend', { target: element('#weapon-arm') });
+  const finish = selector => element(selector).dispatch('animationend', { target: element(selector) });
   const pressed = motion => motions.find(button => button.dataset.motion === motion).attributes['aria-pressed'];
+  const visibleExpression = () => expressions.filter(expression => !Object.hasOwn(expression.attributes, 'hidden')).map(expression => expression.dataset.expression);
 
   click('walk');
   assert.equal(pressed('walk'), 'true');
   assert.equal(element('#motion-status').textContent, '歩行を再生中');
   click('attack');
   assert.equal(pressed('attack'), 'true');
-  finish();
+  finish('#weapon-arm');
   assert.equal(pressed('walk'), 'true');
   click('skill');
-  finish();
+  finish('#weapon-arm');
   assert.equal(pressed('walk'), 'true');
+  for (const motion of ['jump', 'fall', 'double-jump', 'land', 'hit', 'ko']) {
+    click(motion);
+    assert.equal(pressed(motion), 'true');
+    finish('#fighter');
+    assert.equal(pressed('walk'), 'true');
+  }
   click('idle');
   click('attack');
-  finish();
+  finish('#weapon-arm');
   assert.equal(pressed('idle'), 'true');
+
+  element('#expression').value = 'smile';
+  element('#expression').dispatch('input');
+  assert.deepEqual(visibleExpression(), ['smile']);
+  click('hit');
+  assert.deepEqual(visibleExpression(), ['hit']);
+  element('#expression').value = 'calm';
+  element('#expression').dispatch('input');
+  assert.deepEqual(visibleExpression(), ['hit']);
+  finish('#fighter');
+  assert.deepEqual(visibleExpression(), ['calm']);
+  click('ko');
+  assert.deepEqual(visibleExpression(), ['ko']);
+  click('idle');
+  assert.deepEqual(visibleExpression(), ['calm']);
 });
