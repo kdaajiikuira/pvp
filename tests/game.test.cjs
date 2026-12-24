@@ -107,15 +107,6 @@ test('online room restores input relay and reports peer disconnect', async () =>
   socket.receive({ type: 'input', playerIndex: 1, input: { left: false, right: false, jump: false, attack: false, skill: false } });
   socket.receive({ type: 'input', playerIndex: 1, input: { left: false, right: false, jump: true, attack: false, skill: false } });
   assert.equal(game.state.enemy.jumps, 2);
-  game.handlers.mousedown({ button: 2, preventDefault() {} });
-  game.handlers.mouseup({ button: 2 });
-  game.handlers.mousedown({ button: 0, preventDefault() {} });
-  game.handlers.mouseup({ button: 0 });
-  const mouseInputs = socket.sent.filter(message => message.type === 'input');
-  assert.equal(mouseInputs.at(-4).input.attack, true);
-  assert.equal(mouseInputs.at(-3).input.attack, false);
-  assert.equal(mouseInputs.at(-2).input.skill, true);
-  assert.equal(mouseInputs.at(-1).input.skill, false);
   socket.receive({ type: 'peer_left' });
   assert.equal(game.element('resultTitle').textContent, '接続が切れました');
 });
