@@ -56,7 +56,7 @@
         <button class="secondary hidden" id="cancelOnlineBtn">接続を終了する</button>
         <p class="online-status" id="onlineStatus" aria-live="polite"></p>
       </div>
-      <div class="controls-note"><b>操作方法</b><br>PC：A / D または ← / → で移動、W / ↑ / Space でジャンプ、J で攻撃、K でスキル<br>スマートフォン：画面下のバーチャルパッドで操作</div>
+      <div class="controls-note"><b>操作方法</b><br>PC：A / D または ← / → で移動、W / ↑ / Space でジャンプ、J / 右クリックで攻撃、K / 左クリックでスキル<br>スマートフォン：画面下のバーチャルパッドで操作</div>
     </div>
   </section>
   <section class="overlay hidden" id="resultScreen">
@@ -171,6 +171,19 @@
   function down(name){return !!(keys[name]||touch[name])}
   addEventListener('keydown',e=>{if(!running)return;const k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup',' ','arrowdown'].includes(k))e.preventDefault();keys[k]=true;syncHumanInput()});
   addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(running)syncHumanInput()});
+  addEventListener('mousedown',e=>{
+    if(!running)return;
+    e.preventDefault();
+    if(e.button===0)touch.skill=true;
+    if(e.button===2)touch.attack=true;
+    syncHumanInput();
+  });
+  addEventListener('mouseup',e=>{
+    if(e.button===0)touch.skill=false;
+    if(e.button===2)touch.attack=false;
+    if(running)syncHumanInput();
+  });
+  addEventListener('contextmenu',e=>e.preventDefault());
   addEventListener('blur',()=>{keys={};touch={};document.querySelectorAll('.ctrl').forEach(btn=>btn.classList.remove('pressed'));if(running)syncHumanInput()});
   document.querySelectorAll('.ctrl').forEach(btn=>{const action=btn.dataset.input;const set=(v,e)=>{e.preventDefault();touch[action]=v;btn.classList.toggle('pressed',v);if(running)syncHumanInput()};btn.addEventListener('pointerdown',e=>{btn.setPointerCapture(e.pointerId);set(true,e)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,e=>set(false,e)))});
   function readHumanInput(){return{left:down('a')||down('arrowleft')||down('left'),right:down('d')||down('arrowright')||down('right'),jump:down('w')||down('arrowup')||down(' ')||down('jump'),attack:down('j')||down('attack'),skill:down('k')||down('skill')}}
