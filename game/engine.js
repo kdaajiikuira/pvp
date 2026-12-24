@@ -33,7 +33,7 @@
     function aiUpdate(dt){enemy.aiThink-=dt;const dist=player.x-enemy.x,abs=Math.abs(dist),c=classes[enemy.kind];enemy.face=Math.sign(dist)||enemy.face;if(enemy.aiThink<=0){enemy.aiThink=.12+Math.random()*.16;enemy.aiMove=abs>c.range*.72?Math.sign(dist):abs<c.range*.4?-Math.sign(dist):0;if(Math.random()<.14&&enemy.ground&&Math.abs(player.y-enemy.y)>55)enemy.aiJump=.18}
       enemy.vx=enemy.aiMove*enemy.speed*.78;if(enemy.aiJump>0){enemy.aiJump-=dt;if(enemy.ground)jump(enemy)}if(player.y<enemy.y-55&&enemy.ground&&Math.random()<dt*.75)jump(enemy);if(abs<c.range*1.12&&Math.abs(player.y-enemy.y)<150)attack(enemy,player,true);if(abs<390&&enemy.skillCd<=0&&Math.random()<dt*.7)skill(enemy,player)
     }
-    function updateFighter(f,dt,height){f.attackCd=Math.max(0,f.attackCd-dt);f.skillCd=Math.max(0,f.skillCd-dt);f.invuln=Math.max(0,f.invuln-dt);f.anim+=dt*9;f.vy+=GRAVITY*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.x=Math.max(35,Math.min(W-35,f.x));
+    function updateFighter(f,dt,height){f.attackCd=Math.max(0,f.attackCd-dt);f.skillCd=Math.max(0,f.skillCd-dt);f.invuln=Math.max(0,f.invuln-dt);f.anim+=dt*9;if(!f.ground)f.vy+=GRAVITY*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.x=Math.max(35,Math.min(W-35,f.x));
       let landed=false;const oldBottom=f.y+58;if(f.vy>=0&&oldBottom>=FLOOR&&oldBottom-f.vy*dt<=FLOOR){f.y=FLOOR-58;f.vy=0;f.ground=true;f.jumps=0;landed=true}
       for(const p of platforms){const bottom=f.y+58;if(f.vy>=0&&bottom>=p.y&&bottom-f.vy*dt<=p.y&&f.x>p.x-24&&f.x<p.x+p.w+24){f.y=p.y-58;f.vy=0;f.ground=true;f.jumps=0;landed=true}}
       if(!landed&&f.y+58<FLOOR)f.ground=false;if(f.y>height+300){f.y=FLOOR-58;f.vy=0;f.hp-=8}

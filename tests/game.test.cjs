@@ -163,6 +163,11 @@ test('engine applies short attack presses and reports match completion without a
   const match = engine.createMatch('knight', 'mage', 0, false);
   assert.equal(match.state.player.maxHp, 200);
   assert.equal(match.state.enemy.maxHp, 200);
+  assert.equal(match.state.player.ground, true);
+  assert.equal(match.state.player.y, engine.FLOOR - 58);
+  assert.equal(match.update(.016, 800), false);
+  assert.equal(match.state.player.y, engine.FLOOR - 58);
+  assert.equal(match.state.player.vy, 0);
   match.state.player.x = 500;
   match.state.enemy.x = 550;
   match.setInput('player', { left: false, right: false, jump: false, attack: true, skill: false });
