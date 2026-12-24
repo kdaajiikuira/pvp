@@ -216,3 +216,18 @@ test('engine applies short attack presses and reports match completion without a
   assert.equal(match.update(.016, 800), true);
   assert.throws(() => match.setInput('invalid', {}), /Invalid fighter side/);
 });
+
+test('holding attack input repeats attacks after the attack cooldown', () => {
+  const context = vm.createContext({});
+  vm.runInContext(fs.readFileSync('game/engine.js', 'utf8'), context);
+  const match = context.SkyboundGame.createMatch('mage', 'knight', 0, false);
+  match.state.player.x = 500;
+  match.state.enemy.x = 600;
+  const heldAttack = { left: false, right: false, jump: false, attack: true, skill: false };
+  match.setInput('player', heldAttack);
+  const hpAfterFirstShot = match.state.enemy.hp;
+
+  for (let frame = 0; frame < 50; frame++) match.update(.033, 800);
+
+  assert.ok(match.state.enemy.hp < hpAfterFirstShot);
+});
