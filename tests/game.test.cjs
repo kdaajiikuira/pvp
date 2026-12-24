@@ -156,12 +156,18 @@ test('engine applies short attack presses and reports match completion without a
   const context = vm.createContext({});
   vm.runInContext(fs.readFileSync('game/engine.js', 'utf8'), context);
   const engine = context.SkyboundGame;
+  assert.deepEqual(
+    ['knight', 'mage', 'sniper'].map(kind => engine.classes[kind].hp),
+    [200, 200, 100],
+  );
   const match = engine.createMatch('knight', 'mage', 0, false);
+  assert.equal(match.state.player.maxHp, 200);
+  assert.equal(match.state.enemy.maxHp, 200);
   match.state.player.x = 500;
   match.state.enemy.x = 550;
   match.setInput('player', { left: false, right: false, jump: false, attack: true, skill: false });
   match.setInput('player', { left: false, right: false, jump: false, attack: false, skill: false });
-  assert.equal(match.state.enemy.hp, 82);
+  assert.equal(match.state.enemy.hp, 187);
   assert.equal(match.update(.016, 800), false);
   match.state.enemy.hp = 0;
   assert.equal(match.update(.016, 800), true);
