@@ -148,9 +148,13 @@ test('game motions observe immediate actions, hits, and persistent defeat', () =
   observe(fighter, 40);
   fighter.attackCd = 0.5;
   assert.ok(observe(fighter, 50).serial > attack.serial);
+  fighter.attackCd = 0;
+  fighter.skillCd = 4.5;
+  assert.equal(observe(fighter, 60).motion, 'skill');
   fighter.hp = 80;
-  assert.equal(observe(fighter, 60).motion, 'hit');
+  assert.equal(observe(fighter, 70).motion, 'skill');
+  assert.equal(observe(fighter, 1210).motion, 'air-up');
   fighter.hp = 0;
-  assert.equal(observe(fighter, 70).motion, 'ko');
+  assert.equal(observe(fighter, 1220).motion, 'ko');
   assert.equal(observe(fighter, 10000).motion, 'ko');
 });

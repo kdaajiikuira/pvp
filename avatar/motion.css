@@ -30,11 +30,18 @@
 #avatar.anim-skill[data-weapon="gun"] #weapon-arm{animation:gun-skill 1.15s ease-out}
 #avatar.anim-attack .attack-effect{animation:effect-attack .7s ease-out}
 #avatar.anim-skill .skill-effect{animation:effect-skill 1.15s ease-out}
+#avatar.anim-skill[data-weapon="sword"] .sword-base{animation:sword-skill-charge 1.15s ease-in-out}
+#avatar.anim-skill[data-weapon="sword"] .sword-greatsword{transform-box:view-box;transform-origin:320px 326px;animation:sword-skill-greatsword 1.15s ease-in-out}
+#avatar.anim-skill[data-weapon="sword"] .skill-effect[data-weapon="sword"]{display:none}
+#avatar.anim-skill[data-weapon="sword"] .editor-sword-effect{transform-box:view-box;transform-origin:360px 275px;animation:sword-skill-slash 1.15s ease-out}
 @keyframes sword-attack{0%,100%{transform:rotate(0)}25%{transform:rotate(-55deg)}48%{transform:rotate(35deg)}}
-@keyframes sword-skill{0%,100%{transform:rotate(0)}25%{transform:rotate(-75deg)}55%{transform:rotate(55deg)}75%{transform:rotate(25deg)}}
+@keyframes sword-skill{0%,100%{transform:rotate(0)}15%,39%{transform:rotate(-82deg)}70%{transform:rotate(52deg)}84%{transform:rotate(26deg)}}
 @keyframes staff-attack{0%,100%{transform:rotate(0)}30%{transform:rotate(-18deg)}50%{transform:rotate(15deg)}}
 @keyframes staff-skill{0%,100%{transform:rotate(0)}30%{transform:rotate(-35deg)}60%{transform:rotate(12deg)}}
 @keyframes gun-attack{0%,25%,100%{transform:rotate(0)}35%{transform:rotate(-12deg)}55%{transform:rotate(3deg)}}
 @keyframes gun-skill{0%,25%,100%{transform:rotate(0)}35%,55%,75%{transform:rotate(-10deg)}45%,65%,85%{transform:rotate(3deg)}}
 @keyframes effect-attack{0%,28%,100%{opacity:0}40%{opacity:1}80%{opacity:.55}}
 @keyframes effect-skill{0%,35%,100%{opacity:0}50%,75%{opacity:1}}
+@keyframes sword-skill-charge{0%,100%{filter:none;opacity:1}12%,28%,36%{filter:drop-shadow(0 0 5px #4bd8ff) drop-shadow(0 0 16px #009dff);opacity:1}48%,86%{filter:drop-shadow(0 0 8px #21caff) drop-shadow(0 0 20px #007dff);opacity:.08}}
+@keyframes sword-skill-greatsword{0%,34%,100%{opacity:0;transform:scale(.3)}43%,84%{opacity:1;transform:scale(1.55)}}
+@keyframes sword-skill-slash{0%,54%,100%{opacity:0;transform:scale(.6)}61%{opacity:1;transform:scale(1)}83%{opacity:.7;transform:scale(1.05)}}

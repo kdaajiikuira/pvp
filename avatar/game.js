@@ -12,8 +12,9 @@
     }
     return function observe(f,now){
       let action=null;
+      const skillInProgress=active==='skill'&&now<until;
       if(f.hp<=0){if(active!=='ko')action='ko'}
-      else if(f.hp<previous.hp)action='hit';
+      else if(f.hp<previous.hp&&!skillInProgress)action='hit';
       else if(f.skillCd>previous.skillCd)action='skill';
       else if(f.attackCd>previous.attackCd)action='attack';
       else if(f.jumps>previous.jumps)action=f.jumps>1?'double-jump':'jump';
