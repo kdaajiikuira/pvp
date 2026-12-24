@@ -69,7 +69,7 @@
   const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d');
   const {W,FLOOR,classes,platforms,emptyInput}=SkyboundGame;
   const serverUrl=SkyboundOnline.serverUrl(location);
-  let dpr=1,cw=0,ch=0,player=null,enemy=null,projectiles=[],particles=[],keys={},touch={},selected='knight',running=false,ended=false,elapsed=0,last=0,cam=0,screenShake=0,online=null,localInput=null,match=null;
+  let dpr=1,cw=0,ch=0,player=null,enemy=null,projectiles=[],particles=[],keys={},touch={},mouse={left:false,right:false},selected='knight',running=false,ended=false,elapsed=0,last=0,cam=0,screenShake=0,online=null,localInput=null,match=null;
   const ui={start:document.querySelector('#startScreen'),result:document.querySelector('#resultScreen'),hint:document.querySelector('#hint'),time:document.querySelector('#time'),onlineStatus:document.querySelector('#onlineStatus')};
   function resize(){dpr=Math.min(devicePixelRatio||1,2);cw=innerWidth;ch=innerHeight;canvas.width=Math.round(cw*dpr);canvas.height=Math.round(ch*dpr);canvas.style.width=cw+'px';canvas.style.height=ch+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}
   addEventListener('resize',resize);resize();
@@ -139,7 +139,7 @@
   function prepareMatch(playerKind,enemyKind,playerIndex=0,ai=false){
     match=SkyboundGame.createMatch(playerKind,enemyKind,playerIndex,ai);
     ({player,enemy,projectiles,particles}=match.state);
-    keys={};touch={};localInput=emptyInput();elapsed=0;cam=0;screenShake=0;ended=false;running=true;
+    keys={};touch={};mouse={left:false,right:false};localInput=emptyInput();elapsed=0;cam=0;screenShake=0;ended=false;running=true;
     ui.start.classList.add('hidden');ui.result.classList.add('hidden');updateHud();last=performance.now();requestAnimationFrame(loop);
   }
   function startGame(){if(online)return;const others=Object.keys(classes).filter(k=>k!==selected);prepareMatch(selected,others[Math.floor(Math.random()*others.length)],0,true)}
@@ -152,9 +152,23 @@
   function down(name){return !!(keys[name]||touch[name])}
   addEventListener('keydown',e=>{if(!running)return;const k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup',' ','arrowdown'].includes(k))e.preventDefault();keys[k]=true;syncHumanInput()});
   addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(running)syncHumanInput()});
-  addEventListener('blur',()=>{keys={};touch={};document.querySelectorAll('.ctrl').forEach(btn=>btn.classList.remove('pressed'));if(running)syncHumanInput()});
+  addEventListener('blur',()=>{keys={};touch={};mouse={left:false,right:false};document.querySelectorAll('.ctrl').forEach(btn=>btn.classList.remove('pressed'));if(running)syncHumanInput()});
+  const gameCanvas=document.querySelector('#game');
+  gameCanvas.addEventListener('mousedown',e=>{
+    if(!running)return;
+    if(e.button===0)mouse.left=true;
+    else if(e.button===2)mouse.right=true;
+    e.preventDefault();syncHumanInput();
+  });
+  addEventListener('mouseup',e=>{
+    if(!running)return;
+    if(e.button===0)mouse.left=false;
+    else if(e.button===2)mouse.right=false;
+    syncHumanInput();
+  });
+  gameCanvas.addEventListener('contextmenu',e=>e.preventDefault());
   document.querySelectorAll('.ctrl').forEach(btn=>{const action=btn.dataset.input;const set=(v,e)=>{e.preventDefault();touch[action]=v;btn.classList.toggle('pressed',v);if(running)syncHumanInput()};btn.addEventListener('pointerdown',e=>{btn.setPointerCapture(e.pointerId);set(true,e)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,e=>set(false,e)))});
-  function readHumanInput(){return{left:down('a')||down('arrowleft')||down('left'),right:down('d')||down('arrowright')||down('right'),jump:down('w')||down('arrowup')||down(' ')||down('jump'),attack:down('j')||down('attack'),skill:down('k')||down('skill')}}
+  function readHumanInput(){return{left:down('a')||down('arrowleft')||down('left'),right:down('d')||down('arrowright')||down('right'),jump:down('w')||down('arrowup')||down(' ')||down('jump'),attack:down('j')||down('attack')||mouse.left,skill:down('k')||down('skill')||mouse.right}}
   function syncHumanInput(){
     const input=readHumanInput();
     match.setInput('player',input);

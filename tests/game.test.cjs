@@ -13,6 +13,7 @@ function createGame(pageUrl = 'http://localhost:8000/', fetchOverride = null) {
       const classes = new Set(id === 'resultScreen' ? ['hidden'] : []);
       elements.set(id, {
         value: '', textContent: '', disabled: false, style: {}, dataset: {},
+        listeners,
         classList: {
           add: (...names) => names.forEach(name => classes.add(name)),
           remove: (...names) => names.forEach(name => classes.delete(name)),
@@ -70,7 +71,7 @@ function createGame(pageUrl = 'http://localhost:8000/', fetchOverride = null) {
   };
   const html = fs.readFileSync('index.html', 'utf8');
   const script = html.match(/<script>([\s\S]*?)<\/script>/)[1]
-    .replace('  render();\n})();', '  globalThis.testGame={get player(){return player},get enemy(){return enemy},get online(){return online}};\n  render();\n})();');
+    .replace('  render();\n})();', '  globalThis.testGame={get player(){return player},get enemy(){return enemy},get online(){return online},get localInput(){return localInput}};\n  render();\n})();');
   vm.createContext(context);
   for (const path of ['game/engine.js', 'online/client.js']) {
     vm.runInContext(fs.readFileSync(path, 'utf8'), context, { filename: path });
@@ -87,6 +88,24 @@ test('AI match runs and jumping twice is limited until landing', () => {
   key('keydown'); key('keyup'); key('keydown'); key('keyup'); key('keydown');
   assert.equal(game.state.player.jumps, 2);
   assert.equal(game.element('time').textContent, 60);
+});
+
+test('mouse left click attacks and right click uses skill', () => {
+  const game = createGame();
+  game.element('startBtn').click();
+  game.state.player.x = 500;
+  game.state.enemy.x = 550;
+  game.element('game').listeners.mousedown({ button: 0, preventDefault() {} });
+  assert.equal(game.state.enemy.hp, 187);
+  assert.equal(game.state.localInput.attack, true);
+  game.handlers.mouseup({ button: 0 });
+  assert.equal(game.state.localInput.attack, false);
+  game.element('game').listeners.mousedown({ button: 2, preventDefault() {} });
+  assert.equal(game.state.enemy.hp, 165);
+  assert.equal(game.state.localInput.skill, true);
+  game.handlers.mouseup({ button: 2 });
+  assert.equal(game.state.localInput.skill, false);
+  assert.equal(game.element('game').listeners.contextmenu({ preventDefault() {} }), undefined);
 });
 
 test('online room restores input relay and reports peer disconnect', async () => {
