@@ -2,32 +2,44 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101525">
   <title>SKYBOUND DUEL — 横スクロール対戦</title>
   <style>
     :root{color-scheme:dark;--ink:#f4f3ed;--muted:#aab3c5;--gold:#ffcf70;--panel:#171d2ddd;--line:#ffffff22}
-    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101525;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none}button{font:inherit;color:inherit;cursor:pointer}
+    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#101525;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}button{font:inherit;color:inherit;cursor:pointer}
     #app{position:relative;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 20%,#344568 0,#1b2640 43%,#111729 100%)}
-    canvas{display:block;width:100%;height:100%;}
-    .avatar-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none}.avatar-layer>div{position:absolute;top:0;left:0;width:100px;height:100px;transform-origin:center}
+    #arena{position:absolute;inset:0;overflow:hidden}#app.playing #arena,#app.playing .mobile-controls{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+    canvas{display:block;transform-origin:top left}
+    .avatar-layer{position:absolute;top:0;left:0;overflow:hidden;pointer-events:none;transform-origin:top left}.avatar-layer>div{position:absolute;top:0;left:0;width:100px;height:100px;transform-origin:center}
+    .opponent-direction{position:absolute;top:48%;z-index:2;padding:5px 8px;border-radius:8px;background:#101525cc;color:#fff;font-size:12px;pointer-events:none}.opponent-direction[hidden]{display:none}
+    .fullscreen-control{position:absolute;z-index:6;bottom:max(8px,env(safe-area-inset-bottom));right:50%;transform:translateX(50%);text-align:center}.fullscreen-control button{padding:7px 10px;border:1px solid #ffffff50;border-radius:8px;background:#17223cdd;font-size:12px}.fullscreen-control button:disabled{opacity:.6;cursor:not-allowed}.fullscreen-control p{max-width:230px;margin:4px 0 0;padding:2px 5px;background:#17223cdd;border-radius:5px;font-size:11px}.fullscreen-control p:empty{display:none}
     .hud{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(10px,2.4vw,26px)}
     .top{display:grid;grid-template-columns:minmax(100px,1fr) auto minmax(100px,1fr);align-items:start;gap:12px}.fighter{max-width:430px;width:100%;}.fighter.right{justify-self:end;text-align:right}.name-line{display:flex;justify-content:space-between;align-items:center;font-size:clamp(12px,2vw,17px);font-weight:800;text-shadow:0 2px 6px #000}.right .name-line{flex-direction:row-reverse}.health{height:14px;background:#0a0d16bb;border:1px solid #ffffff50;border-radius:20px;overflow:hidden;margin-top:5px;transform:skewX(-10deg)}.health>i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff5470,#ff9678);transition:width .2s}.right .health>i{margin-left:auto;background:linear-gradient(90deg,#65d8ff,#6f9aff)}.meta{font-size:11px;color:#d4d9e3;margin-top:3px;text-shadow:0 2px 4px #000}.timer{font-size:clamp(22px,4vw,34px);font-weight:900;color:var(--gold);text-shadow:0 3px 10px #000;text-align:center;line-height:1}.timer small{display:block;font-size:9px;letter-spacing:2px;color:#d8dced}.hint{align-self:center;margin-bottom:clamp(80px,15vh,130px);background:#101525aa;border:1px solid var(--line);border-radius:24px;padding:8px 14px;color:#f0f3fa;font-size:12px;text-align:center;backdrop-filter:blur(8px)}
     .overlay{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:#080c16a8;backdrop-filter:blur(5px);z-index:5;overflow:auto}.card{width:min(560px,100%);padding:clamp(20px,5vw,36px);border:1px solid #ffffff26;border-radius:24px;background:linear-gradient(145deg,#222d46f5,#131a2bf5);box-shadow:0 24px 80px #0009;text-align:center}.eyebrow{font-size:11px;letter-spacing:4px;color:var(--gold);font-weight:900}.card h1{font-size:clamp(30px,8vw,52px);line-height:1;margin:10px 0 8px;letter-spacing:1px}.card p{color:#c1cada;line-height:1.75;margin:10px auto 20px;max-width:440px;font-size:14px}.class-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.class-choice{padding:14px 8px;border:1px solid #ffffff20;border-radius:14px;background:#ffffff08;transition:.18s}.class-choice:active{transform:scale(.97)}.class-choice.selected{border-color:var(--gold);background:#ffcf7020;box-shadow:0 0 0 1px var(--gold) inset}.class-choice b{display:block;font-size:15px;margin-bottom:4px}.class-choice span{font-size:11px;color:#bec8d9}.primary{border:0;border-radius:12px;padding:13px 28px;background:linear-gradient(100deg,#ffcf70,#ff9e61);color:#231a15;font-weight:900;font-size:16px;box-shadow:0 7px 22px #ffae5233}.secondary{border:1px solid #ffffff32;background:#ffffff0b;border-radius:10px;padding:9px 16px;font-weight:700}.online-box{margin-top:18px;padding-top:16px;border-top:1px solid #ffffff18}.online-box h2{margin:0 0 10px;font-size:16px}.server-url,.room-code{width:100%;padding:10px 12px;border:1px solid #ffffff30;border-radius:9px;background:#0d1424;color:var(--ink);font:inherit}.online-actions{display:flex;gap:8px;margin-top:8px}.online-actions>*{flex:1;min-width:0}.online-status{min-height:20px;margin:8px 0 0!important;font-size:12px!important}.controls-note{margin-top:16px;padding-top:13px;border-top:1px solid #ffffff18;color:#b9c3d5;font-size:12px;line-height:1.8}.hidden{display:none!important}.result-title{font-size:clamp(32px,8vw,48px)!important;margin:8px 0!important}.result-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:20px}
-    .mobile-controls{position:absolute;inset:auto 0 12px;display:none;align-items:flex-end;justify-content:space-between;padding:0 5vw;pointer-events:none;z-index:3}.pad,.actions{display:flex;gap:9px;align-items:flex-end;pointer-events:auto}.ctrl{width:clamp(52px,13vw,72px);height:clamp(52px,13vw,72px);border-radius:50%;border:1px solid #ffffff66;background:#17223cbb;box-shadow:0 4px 16px #0005;display:grid;place-items:center;font-size:24px;font-weight:900;touch-action:none;user-select:none;-webkit-user-select:none;backdrop-filter:blur(4px)}.ctrl.attack{background:#9e3a58cc;font-size:13px}.ctrl.skill{background:#4367bacc;font-size:12px}.ctrl.jump{background:#c78d36cc;font-size:13px}.ctrl.pressed{filter:brightness(1.5);transform:scale(.94)}.footer{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);font-size:10px;color:#ffffff80;white-space:nowrap;pointer-events:none}
+    .mobile-controls{position:absolute;inset:auto 0 12px;display:none;align-items:flex-end;justify-content:space-between;padding:0 5vw;pointer-events:none;z-index:3}.pad,.actions{display:flex;gap:9px;align-items:flex-end;pointer-events:auto}.ctrl{width:clamp(52px,13vw,72px);height:clamp(52px,13vw,72px);padding:0;white-space:nowrap;border-radius:50%;border:1px solid #ffffff66;background:#17223cbb;box-shadow:0 4px 16px #0005;display:grid;place-items:center;font-size:24px;font-weight:900;touch-action:none;user-select:none;-webkit-user-select:none;backdrop-filter:blur(4px)}.ctrl.attack{background:#9e3a58cc;font-size:13px}.ctrl.skill{background:#4367bacc;font-size:12px}.ctrl.jump{background:#c78d36cc;font-size:13px}.ctrl.pressed{filter:brightness(1.5);transform:scale(.94)}.footer{position:absolute;bottom:52px;left:50%;transform:translateX(-50%);font-size:10px;color:#ffffff80;white-space:nowrap;pointer-events:none}
+    .overlay{padding-bottom:64px}
     @media(max-width:680px),(pointer:coarse){.mobile-controls{display:flex}.hint{margin-bottom:clamp(100px,20vh,150px)}.fighter{max-width:38vw}.meta{font-size:9px}.health{height:11px}.footer{display:none}}
     @media(max-height:500px){.mobile-controls{bottom:5px}.ctrl{width:48px;height:48px}.hint{margin-bottom:70px}.card{padding:16px}.class-grid{margin:10px 0}.card p{margin:6px auto 10px}}
+    @media(orientation:portrait) and (pointer:coarse){
+      #arena{bottom:50%}.mobile-controls{inset:50% 0 0;align-items:center;padding:0 max(4vw,env(safe-area-inset-left)) max(8px,env(safe-area-inset-bottom));background:linear-gradient(#1b2944,#111729);pointer-events:auto}
+      .pad,.actions{gap:clamp(5px,2vw,12px)}.ctrl{width:clamp(48px,14vw,76px);height:clamp(48px,14vw,76px)}
+      .hint{display:none}
+    }
   </style>
 </head>
 <body>
 <div id="app">
+  <div id="arena">
   <canvas id="game" aria-label="横スクロール対戦ゲーム"></canvas>
-  <div class="avatar-layer" aria-hidden="true"><div id="player-avatar"></div><div id="enemy-avatar"></div></div>
+  <div class="avatar-layer" id="avatarLayer" aria-hidden="true"><div id="player-avatar"></div><div id="enemy-avatar"></div></div>
   <div class="hud" id="hud">
     <div class="top">
       <div class="fighter"><div class="name-line"><span id="pName">PLAYER</span><span id="pHpText">100</span></div><div class="health"><i id="pHp"></i></div><div class="meta" id="pClass"></div></div>
       <div class="timer"><span id="time">60</span><small>ROUND</small></div>
       <div class="fighter right"><div class="name-line"><span id="eName">AI</span><span id="eHpText">100</span></div><div class="health"><i id="eHp"></i></div><div class="meta" id="eClass"></div></div>
+    </div>
+    <div class="opponent-direction" id="opponentDirection" aria-hidden="true" hidden></div>
     </div>
     <div class="hint" id="hint">相手を攻撃して、先にHPを0にしよう！</div>
   </div>
@@ -36,6 +48,7 @@
     <div class="actions"><button class="ctrl jump" data-input="jump">ジャンプ</button><button class="ctrl skill" data-input="skill">スキル</button><button class="ctrl attack" data-input="attack">攻撃</button></div>
   </div>
   <div class="footer">A / D 移動　W ジャンプ　J 攻撃　K スキル</div>
+  <div class="fullscreen-control"><button id="fullscreenBtn" type="button" aria-pressed="false">全画面表示</button><p id="fullscreenStatus" role="status"></p></div>
   <section class="overlay" id="startScreen">
     <div class="card">
       <div class="eyebrow">A SIDE-SCROLLING DUEL</div>
@@ -75,15 +88,46 @@
 <script src="avatar/model.js"></script>
 <script src="avatar/sprite.js"></script>
 <script src="avatar/game.js"></script>
+<script src="controls.js"></script>
 <script>
 (()=>{
-  const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d');
+  const app=document.querySelector('#app'),arena=document.querySelector('#arena'),canvas=document.querySelector('#game'),ctx=canvas.getContext('2d');
   const {W,FLOOR,classes,platforms,emptyInput}=SkyboundGame;
   const serverUrl=SkyboundOnline.serverUrl(location);
-  let dpr=1,cw=0,ch=0,player=null,enemy=null,playerAvatar=null,enemyAvatar=null,projectiles=[],particles=[],keys={},touch={},mouse={left:false,right:false},selected='knight',running=false,ended=false,elapsed=0,last=0,cam=0,screenShake=0,online=null,localInput=null,match=null;
+  let dpr=1,cw=0,ch=0,portrait=false,player=null,enemy=null,playerAvatar=null,enemyAvatar=null,projectiles=[],particles=[],selected='knight',running=false,ended=false,elapsed=0,last=0,cam=0,screenShake=0,online=null,localInput=null,match=null;
   const ui={start:document.querySelector('#startScreen'),result:document.querySelector('#resultScreen'),hint:document.querySelector('#hint'),time:document.querySelector('#time'),onlineStatus:document.querySelector('#onlineStatus')};
-  function resize(){dpr=Math.min(devicePixelRatio||1,2);cw=innerWidth;ch=innerHeight;canvas.width=Math.round(cw*dpr);canvas.height=Math.round(ch*dpr);canvas.style.width=cw+'px';canvas.style.height=ch+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}
+  const controls=SkyboundControls.create({app,canvas,arena,pad:document.querySelector('#mobileControls'),isActive:()=>running,onInput:syncHumanInput});
+  const portraitQuery=matchMedia('(orientation: portrait) and (pointer: coarse)');
+  function resize(){
+    const nextPortrait=portraitQuery.matches;
+    if(nextPortrait!==portrait&&running)controls.reset();
+    portrait=nextPortrait;
+    const rect=arena.getBoundingClientRect(),scale=portrait?Math.min(1,rect.height/500):1;
+    dpr=Math.min(devicePixelRatio||1,2);cw=rect.width/scale;ch=rect.height/scale;
+    canvas.width=Math.round(cw*dpr);canvas.height=Math.round(ch*dpr);
+    for(const element of [canvas,document.querySelector('#avatarLayer')]){element.style.width=cw+'px';element.style.height=ch+'px';element.style.transform=`scale(${scale})`}
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    if(!running)render();
+  }
   addEventListener('resize',resize);resize();
+  addEventListener('orientationchange',()=>{if(running)controls.reset()});
+  if(portraitQuery.addEventListener)portraitQuery.addEventListener('change',resize);else portraitQuery.addListener(resize);
+  const fullscreenButton=document.querySelector('#fullscreenBtn'),fullscreenStatus=document.querySelector('#fullscreenStatus');
+  function updateFullscreen(){
+    const active=document.fullscreenElement===app;
+    fullscreenButton.textContent=active?'全画面を解除':'全画面表示';
+    fullscreenButton.setAttribute('aria-pressed',String(active));
+  }
+  if(!document.fullscreenEnabled||typeof app.requestFullscreen!=='function'){
+    fullscreenButton.disabled=true;fullscreenStatus.textContent='このブラウザーでは全画面表示を利用できません。';
+  }
+  fullscreenButton.addEventListener('click',async()=>{
+    fullscreenStatus.textContent='';
+    try{if(document.fullscreenElement===app)await document.exitFullscreen();else await app.requestFullscreen()}
+    catch(error){console.error('全画面表示の切り替えに失敗しました:',error);fullscreenStatus.textContent='全画面表示を切り替えられませんでした。'}
+  });
+  document.addEventListener('fullscreenchange',()=>{updateFullscreen();resize()});
+  updateFullscreen();
   document.querySelectorAll('.class-choice').forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.class;document.querySelectorAll('.class-choice').forEach(x=>x.classList.toggle('selected',x===b))}));
   document.querySelector('#startBtn').addEventListener('click',()=>startGame());
   document.querySelector('#createRoomBtn').addEventListener('click',()=>connectOnline(true));
@@ -155,12 +199,12 @@
   }
   function leaveOnline(){
     const session=online;online=null;session?.client.close();
-    running=false;ended=false;setOnlineControls(false);ui.onlineStatus.textContent='オンライン接続を終了しました。';
+    stopPlaying();ended=false;setOnlineControls(false);ui.onlineStatus.textContent='オンライン接続を終了しました。';
     document.querySelector('#rematchBtn').textContent='もう一度対戦';document.querySelector('#menuBtn').textContent='職業を選び直す';
     ui.result.classList.add('hidden');ui.start.classList.remove('hidden');
   }
   function showDisconnectResult(){
-    ended=true;running=false;online.phase='disconnected';
+    ended=true;stopPlaying();online.phase='disconnected';
     document.querySelector('#resultTitle').textContent='接続が切れました';
     document.querySelector('#resultText').textContent='部屋を作り直して再戦できます。';
     ui.result.classList.remove('hidden');
@@ -170,7 +214,7 @@
     ({player,enemy,projectiles,particles}=match.state);
     playerAvatar=SkyboundAvatarGame.create(document.querySelector('#player-avatar'),playerKind,player);
     enemyAvatar=SkyboundAvatarGame.create(document.querySelector('#enemy-avatar'),enemyKind,enemy);
-    keys={};touch={};mouse={left:false,right:false};localInput=emptyInput();elapsed=0;cam=0;screenShake=0;ended=false;running=true;
+    controls.reset(false);localInput=emptyInput();elapsed=0;cam=0;screenShake=0;ended=false;running=true;app.classList.add('playing');
     ui.start.classList.add('hidden');ui.result.classList.add('hidden');updateHud();last=performance.now();requestAnimationFrame(loop);
   }
   function startGame(){if(online)return;const others=Object.keys(classes).filter(k=>k!==selected);prepareMatch(selected,others[Math.floor(Math.random()*others.length)],0,true)}
@@ -180,37 +224,23 @@
     prepareMatch(kinds[online.playerIndex],kinds[1-online.playerIndex],online.playerIndex,false);
   }
   function updateHud(){if(!player||!enemy)return;document.querySelector('#pName').textContent=online?'PLAYER '+(online.playerIndex+1):'PLAYER';document.querySelector('#eName').textContent=online?'PLAYER '+(2-online.playerIndex):'AI';document.querySelector('#pClass').textContent=classes[player.kind].name;document.querySelector('#eClass').textContent=classes[enemy.kind].name+(online?'（オンライン）':'（AI）');document.querySelector('#pHp').style.width=Math.max(0,player.hp/player.maxHp*100)+'%';document.querySelector('#eHp').style.width=Math.max(0,enemy.hp/enemy.maxHp*100)+'%';document.querySelector('#pHpText').textContent=Math.ceil(player.hp);document.querySelector('#eHpText').textContent=Math.ceil(enemy.hp);ui.time.textContent=Math.max(0,Math.ceil(60-elapsed))}
-  function down(name){return !!(keys[name]||touch[name])}
-  addEventListener('keydown',e=>{if(!running)return;const k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup',' ','arrowdown'].includes(k))e.preventDefault();keys[k]=true;syncHumanInput()});
-  addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(running)syncHumanInput()});
-  addEventListener('blur',()=>{keys={};touch={};mouse={left:false,right:false};document.querySelectorAll('.ctrl').forEach(btn=>btn.classList.remove('pressed'));if(running)syncHumanInput()});
-  const gameCanvas=document.querySelector('#game');
-  gameCanvas.addEventListener('mousedown',e=>{
-    if(!running)return;
-    if(e.button===0)mouse.left=true;
-    else if(e.button===2)mouse.right=true;
-    e.preventDefault();syncHumanInput();
-  });
-  addEventListener('mouseup',e=>{
-    if(!running)return;
-    if(e.button===0)mouse.left=false;
-    else if(e.button===2)mouse.right=false;
-    syncHumanInput();
-  });
-  gameCanvas.addEventListener('contextmenu',e=>e.preventDefault());
-  document.querySelectorAll('.ctrl').forEach(btn=>{const action=btn.dataset.input;const set=(v,e)=>{e.preventDefault();touch[action]=v;btn.classList.toggle('pressed',v);if(running)syncHumanInput()};btn.addEventListener('pointerdown',e=>{btn.setPointerCapture(e.pointerId);set(true,e)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,e=>set(false,e)))});
-  function readHumanInput(){return{left:down('a')||down('arrowleft')||down('left'),right:down('d')||down('arrowright')||down('right'),jump:down('w')||down('arrowup')||down(' ')||down('jump'),attack:down('j')||down('attack')||mouse.left,skill:down('k')||down('skill')||mouse.right}}
-  function syncHumanInput(){
-    const input=readHumanInput();
+  function stopPlaying(){running=false;controls.reset(false);app.classList.remove('playing')}
+  function syncHumanInput(input){
     match.setInput('player',input);
     observeAvatars();
     if(JSON.stringify(input)!==JSON.stringify(localInput)&&online?.phase==='playing')socketSend({type:'input',input});
     localInput=input;
   }
   function update(dt){
-    const finished=match.update(dt,ch);elapsed=match.state.elapsed;screenShake=match.state.screenShake;
+    const finished=match.update(dt,innerHeight);elapsed=match.state.elapsed;screenShake=match.state.screenShake;
     observeAvatars();
-    const targetCam=(player.x+enemy.x)/2-cw/2;cam+=(Math.max(0,Math.min(W-cw,targetCam))-cam)*Math.min(1,dt*3.5);updateHud();if(finished)finish();
+    const targetCam=(portrait?player.x:(player.x+enemy.x)/2)-cw/2;
+    const desiredCam=Math.max(0,Math.min(W-cw,targetCam));
+    if(portrait)cam=desiredCam;else cam+=(desiredCam-cam)*Math.min(1,dt*3.5);
+    const indicator=document.querySelector('#opponentDirection'),enemyX=enemy.x-cam;
+    indicator.hidden=!portrait||(enemyX>=0&&enemyX<=cw);
+    if(!indicator.hidden){const left=enemyX<0;indicator.textContent=left?'◀ 相手':'相手 ▶';indicator.style.left=left?'0':'auto';indicator.style.right=left?'auto':'0'}
+    updateHud();if(finished)finish();
   }
   function rounded(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
   function drawBackground(){const g=ctx.createLinearGradient(0,0,0,ch);g.addColorStop(0,'#1b2944');g.addColorStop(.62,'#344360');g.addColorStop(1,'#111827');ctx.fillStyle=g;ctx.fillRect(0,0,cw,ch);ctx.save();ctx.translate(-cam*.18,0);for(let i=0;i<16;i++){const x=i*190+40,y=70+(i*47)%140;ctx.fillStyle=i%3===0?'#ffe9a633':'#dce8ff20';ctx.beginPath();ctx.arc(x,y,1.3+(i%3),0,Math.PI*2);ctx.fill()}for(let layer=0;layer<2;layer++){ctx.fillStyle=layer?'#29354d':'#263149';ctx.beginPath();ctx.moveTo(-100,ch);for(let x=-100;x<W+400;x+=180){const y=ch*.64+Math.sin(x*.007+layer*2)*28+layer*25;ctx.lineTo(x,y);ctx.lineTo(x+95,y-95-layer*18);ctx.lineTo(x+180,y+8)}ctx.lineTo(W+400,ch);ctx.fill()}ctx.restore();}
@@ -227,12 +257,12 @@
       else if(enemy.hp>player.hp)winner=online?1-online.playerIndex:1;
       else winner=null;
       if(online?.phase==='playing'){
-        running=false;online.phase='finishing';
+        stopPlaying();online.phase='finishing';
         if(!socketSend({type:'finish',winner}))showDisconnectResult();
         return;
       }
     }
-    ended=true;running=false;
+    ended=true;stopPlaying();
     const draw=winner===null,won=online?winner===online.playerIndex:winner===0;
     document.querySelector('#resultTitle').textContent=draw?'引き分け！':won?'勝利！':'敗北…';
     document.querySelector('#resultText').textContent=online?(draw?'いい勝負でした。オンライン対戦を終了できます。':won?'相手より先に勝利しました。':'相手の勝利です。'):draw?'いい勝負！もう一度挑戦しよう。':won?'見事な勝利！職業を変えてもう一度挑戦してみよう。':'AIに負けてしまった…操作とスキルを工夫して再挑戦！';

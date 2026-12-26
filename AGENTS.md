@@ -9,11 +9,12 @@
 - `game/match.js`：試合状態、入力、更新、終了判定。
 - `game/engine.js`：上記モジュールを既存の `SkyboundGame` 公開APIへ統合する入口。DOM、Canvas、WebSocket、Cloudflareには依存させない。
 - `online/client.js` と `worker/index.js`：オンライン担当。接続先、部屋、通信、切断を管理する。攻撃やHPを計算しない。
-- `index.html`：共通の画面・描画・キーボード/タッチ入力と、ゲーム・オンラインをつなぐ部分。共有ファイルの変更や境界の変更は両担当で調整する。
+- `controls.js`：キーボード・マウス・タッチ入力を受け取り、入力状態を到着順に画面へ通知する。
+- `index.html`：共通の画面・描画・全画面表示と、入力・ゲーム・オンラインをつなぐ部分。共有ファイルの変更や境界の変更は両担当で調整する。
 - `avatar/model.js`、`sprite.js`、`motion.css`：Workshopと本編で共有するプリセット、SVG、モーション。`avatar/game.js` はゲーム状態から描画を行い、エンジンの状態を変更しない。
 - `tests/game.test.cjs`：境界を含む回帰テスト。`README.md`：利用・公開手順。
 
-ゲーム画面はビルド不要の通常のスクリプトを、ゲームモジュール、`game/engine.js`、`online/client.js`、アバターのモデル・SVG・描画アダプター、インラインの画面処理の順に読み込む。`file://` で開く使い方も維持する。ファイル分割・追加時はHTMLの読み込み順とPagesへの公開対象を確認する。
+ゲーム画面はビルド不要の通常のスクリプトを、ゲームモジュール、`game/engine.js`、`online/client.js`、アバターのモデル・SVG・描画アダプター、`controls.js`、インラインの画面処理の順に読み込む。`file://` で開く使い方も維持する。ファイル分割・追加時はHTMLの読み込み順とPagesへの公開対象を確認する。
 
 ## ゲーム側の契約
 
@@ -39,4 +40,4 @@
 
 変更に応じて `node --test tests/game.test.cjs` を実行する。オンライン関連の変更は `npm run dev` でローカルWorkerを起動し、2画面で部屋作成・参加・入力・切断・勝敗も確認する。公開後の挙動を変更するときはWorkerとPagesのどちらを更新する必要があるか明確にする。
 
-PagesはGitへのpushだけでは更新されない。手動公開時は `index.html`、`game/*.js`、`online/client.js` と本編で使用する `avatar/` 内のファイルも同じ相対パスで配置する。Workerのデプロイとゲーム画面のデプロイは別である。詳細は `README.md` を参照する。
+PagesはGitへのpushだけでは更新されない。手動公開時は `index.html`、`controls.js`、`game/*.js`、`online/client.js` と本編で使用する `avatar/` 内のファイルも同じ相対パスで配置する。Workerのデプロイとゲーム画面のデプロイは別である。詳細は `README.md` を参照する。

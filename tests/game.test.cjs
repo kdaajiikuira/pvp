@@ -8,12 +8,13 @@ function createGame(pageUrl = 'http://localhost:8000/', fetchOverride = null) {
   const handlers = {};
   const frames = [];
   const avatars = [];
+  const errors = [];
   function element(id) {
     if (!elements.has(id)) {
       const listeners = {};
       const classes = new Set(id === 'resultScreen' ? ['hidden'] : []);
       elements.set(id, {
-        value: '', textContent: '', disabled: false, style: {}, dataset: {},
+        value: '', textContent: '', disabled: false, style: {}, dataset: {}, attributes: {},
         listeners,
         classList: {
           add: (...names) => names.forEach(name => classes.add(name)),
@@ -26,6 +27,16 @@ function createGame(pageUrl = 'http://localhost:8000/', fetchOverride = null) {
         },
         addEventListener: (type, callback) => { listeners[type] = callback; },
         click: () => listeners.click?.(),
+        setAttribute(name, value) { this.attributes[name] = value; },
+        getBoundingClientRect: () => ({ width: context.innerWidth, height: media.matches ? context.innerHeight / 2 : context.innerHeight }),
+        setPointerCapture() {},
+        querySelectorAll: selector => selector === '[data-input]'
+          ? ['left', 'right', 'jump', 'skill', 'attack'].map(name => {
+            const button = element('control-' + name);
+            button.dataset.input = name;
+            return button;
+          })
+          : [],
         getContext: () => new Proxy({}, {
           get: (_, property) => property === 'createLinearGradient'
             ? () => ({ addColorStop() {} })
@@ -36,7 +47,11 @@ function createGame(pageUrl = 'http://localhost:8000/', fetchOverride = null) {
     }
     return elements.get(id);
   }
+  const documentHandlers = {};
   const document = {
+    fullscreenEnabled: true, fullscreenElement: null,
+    addEventListener: (type, callback) => { documentHandlers[type] = callback; },
+    exitFullscreen: async () => { document.fullscreenElement = null; documentHandlers.fullscreenchange(); },
     querySelector: selector => element(selector.slice(1)),
     querySelectorAll: selector => selector === '.class-choice'
       ? ['knight', 'mage', 'sniper'].map(id => {
@@ -63,12 +78,18 @@ function createGame(pageUrl = 'http://localhost:8000/', fetchOverride = null) {
   const sockets = [];
   const requests = [];
   const context = {
-    document, WebSocket: FakeWebSocket, URL, console, location: new URL(pageUrl),
+    document, WebSocket: FakeWebSocket, URL, console: { ...console, error: (...args) => errors.push(args) }, location: new URL(pageUrl),
     fetch: async url => { requests.push(url); return fetchOverride ? fetchOverride(url) : { ok: true, json: async () => ({ code: 'ABCDEFGH' }) }; },
     addEventListener: (type, callback) => { handlers[type] = callback; },
     requestAnimationFrame: callback => frames.push(callback),
     performance: { now: () => 0 },
     devicePixelRatio: 1, innerWidth: 1200, innerHeight: 800,
+    matchMedia: () => media,
+  };
+  const media = { matches: false, addEventListener() {} };
+  element('app').requestFullscreen = async () => {
+    document.fullscreenElement = element('app');
+    documentHandlers.fullscreenchange();
   };
   const html = fs.readFileSync('index.html', 'utf8');
   const script = html.match(/<script>([\s\S]*?)<\/script>/)[1]
@@ -83,6 +104,7 @@ function createGame(pageUrl = 'http://localhost:8000/', fetchOverride = null) {
     'game/engine.js',
     'online/client.js',
     'avatar/game.js',
+    'controls.js',
   ]) {
     vm.runInContext(fs.readFileSync(path, 'utf8'), context, { filename: path });
   }
@@ -99,7 +121,7 @@ function createGame(pageUrl = 'http://localhost:8000/', fetchOverride = null) {
     },
   };
   vm.runInContext(script, context, { filename: 'index.html' });
-  return { element, handlers, frames, sockets, requests, avatars, state: context.testGame };
+  return { element, handlers, frames, sockets, requests, avatars, errors, document, media, context, state: context.testGame };
 }
 
 test('AI match runs and jumping twice is limited until landing', () => {
@@ -133,6 +155,67 @@ test('mouse left click attacks and right click uses skill', () => {
   game.handlers.mouseup({ button: 2 });
   assert.equal(game.state.localInput.skill, false);
   assert.equal(game.element('game').listeners.contextmenu({ preventDefault() {} }), undefined);
+});
+
+test('touch controls preserve simultaneous pointers and release input on rotation', () => {
+  const game = createGame();
+  game.element('startBtn').click();
+  const left = game.element('control-left'), jump = game.element('control-jump');
+  const pointer = id => ({ pointerId: id, preventDefault() {} });
+  left.listeners.pointerdown(pointer(1));
+  left.listeners.pointerdown(pointer(2));
+  jump.listeners.pointerdown(pointer(3));
+  assert.equal(game.state.localInput.left, true);
+  assert.equal(game.state.localInput.jump, true);
+  left.listeners.pointerup(pointer(1));
+  assert.equal(game.state.localInput.left, true);
+  jump.listeners.pointercancel(pointer(3));
+  assert.equal(game.state.localInput.jump, false);
+  jump.listeners.pointerdown(pointer(4));
+  assert.equal(game.state.player.jumps, 2);
+  game.media.matches = true;
+  game.handlers.resize();
+  assert.equal(game.state.localInput.left, false);
+  assert.equal(left.classList.contains('pressed'), false);
+});
+
+test('touch gesture suppression is limited to an active match', () => {
+  const game = createGame();
+  let prevented = false;
+  const gesture = { cancelable: true, preventDefault() { prevented = true; } };
+  game.element('arena').listeners.touchmove(gesture);
+  assert.equal(prevented, false);
+  game.element('startBtn').click();
+  game.element('arena').listeners.touchmove(gesture);
+  assert.equal(prevented, true);
+  prevented = false;
+  game.element('app').listeners.gesturestart(gesture);
+  assert.equal(prevented, true);
+});
+
+test('portrait rendering retains the original physics viewport height', () => {
+  const game = createGame();
+  game.media.matches = true;
+  game.handlers.resize();
+  game.element('startBtn').click();
+  game.state.player.y = 750;
+  game.frames.shift()(16);
+  assert.equal(game.state.player.hp, game.state.player.maxHp);
+  assert.equal(game.element('opponentDirection').hidden, false);
+});
+
+test('fullscreen button follows browser state and reports failures', async () => {
+  const game = createGame();
+  const button = game.element('fullscreenBtn');
+  await button.click();
+  assert.equal(button.textContent, '全画面を解除');
+  assert.equal(button.attributes['aria-pressed'], 'true');
+  await button.click();
+  assert.equal(button.textContent, '全画面表示');
+  game.element('app').requestFullscreen = async () => { throw new Error('denied'); };
+  await button.click();
+  assert.equal(game.element('fullscreenStatus').textContent, '全画面表示を切り替えられませんでした。');
+  assert.equal(game.errors.length, 1);
 });
 
 test('online room restores input relay and reports peer disconnect', async () => {

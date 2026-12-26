@@ -11,6 +11,10 @@ AI対戦・オンライン対戦とも、両者の職業に対応したアバタ
 - **スマートフォン**：画面下のバーチャルパッドをタップ（ジャンプは空中でももう一度押せる）
 - **勝利条件**：60秒以内に相手のHPを0にする。時間切れの場合はHPが多い方の勝利
 
+タッチ端末の縦画面では上半分に対戦画面、下半分に操作ボタンを表示します。相手が画面外にいる場合は方向が表示されます。対戦中はゲーム領域で長押しメニューや拡大などのブラウザー操作を可能な範囲で抑制しますが、OSのジェスチャーは抑制できない場合があります。
+
+「全画面表示」でゲームを全画面に切り替え、同じボタンまたはブラウザーの操作で解除できます。ブラウザーや端末によって全画面表示を利用できない場合があります。
+
 ## オンライン対戦
 
 オンライン対戦は2人用のルームコード方式です。各プレイヤーが職業を選んで同じ部屋に接続すると試合が始まります。
@@ -36,13 +40,13 @@ AI対戦・オンライン対戦とも、両者の職業に対応したアバタ
 
 ## 開発の分担
 
-ゲームのルール・AIは `game/engine.js`、オンライン接続は `online/client.js` と `worker/index.js`、画面・描画・両者の接続は `index.html` で扱います。境界の使い方や担当間で調整が必要な変更は [AGENTS.md](./AGENTS.md) を参照してください。
+ゲームのルール・AIは `game/engine.js`、操作入力は `controls.js`、オンライン接続は `online/client.js` と `worker/index.js`、画面・描画・両者の接続は `index.html` で扱います。境界の使い方や担当間で調整が必要な変更は [AGENTS.md](./AGENTS.md) を参照してください。
 
 ### Cloudflareへ公開する
 
 1. Cloudflareアカウントで `npx wrangler login` を実行します。
 2. `npm run deploy` でWorkerをデプロイします。
-3. ゲーム画面はCloudflare Pagesに別途公開します。`index.html`、`game/*.js`、`online/client.js`、本編で使用する `avatar/` 内のファイルを同じ相対パスでデプロイしてください。Gitへのpushだけでは手動デプロイのPagesは更新されません。
+3. ゲーム画面はCloudflare Pagesに別途公開します。`index.html`、`controls.js`、`game/*.js`、`online/client.js`、本編で使用する `avatar/` 内のファイルを同じ相対パスでデプロイしてください。Gitへのpushだけでは手動デプロイのPagesは更新されません。
 4. 公開ページでは、ゲーム画面に設定済みのWorkerへ自動的に接続します。別のWorkerを使用する場合は、`online/client.js` の `serverUrl` を変更して画面を再公開してください。
 
 `skybound-duel` Pagesプロジェクトに画面を手動公開する場合：
@@ -50,7 +54,7 @@ AI対戦・オンライン対戦とも、両者の職業に対応したアバタ
 ```sh
 stage="$(mktemp -d)"
 mkdir -p "$stage/game" "$stage/online" "$stage/avatar"
-cp index.html "$stage/index.html"
+cp index.html controls.js "$stage/"
 cp game/*.js "$stage/game/"
 cp online/client.js "$stage/online/client.js"
 cp avatar/*.js avatar/*.css avatar/index.html "$stage/avatar/"
